@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MLRO Morning Brief</title>
+<meta name="theme-color" content="#07080d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MLRO Brief">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+/* Everything is inline and uses system fonts, so the page works offline and on a locked-down PC.
+   Design references: Linear (dark-first, quiet chrome, gradient type), Stripe (drifting gradient mesh),
+   Vercel (hairline borders, dot grid, mono numerals), Raycast (glass panels, command palette),
+   Apple (bento grid, count-up figures, scroll-in reveals). */
+:root {
+  --bg: #07080d; --bg2: #0c0e15; --panel: rgba(20, 23, 33, .62); --panel-solid: #12141c;
+  --ink: #eef0f6; --ink2: #c5cad6; --muted: #8a91a3; --line: rgba(255, 255, 255, .08); --line2: rgba(255, 255, 255, .14);
+  --accent: #8b9cff; --accent2: #5ee7df; --accent-ink: #0b0d18;
+  --black: #f4f5f8; --black-bg: rgba(255, 255, 255, .08);
+  --grey: #ffc76b; --grey-bg: rgba(255, 184, 64, .13);
+  --ok: #5fe3a1; --ok-bg: rgba(64, 214, 140, .13);
+  --red: #ff7a7a; --red-bg: rgba(255, 92, 92, .14);
+  --watch: #9fd2ff; --watch-bg: rgba(110, 180, 255, .14);
+  --blob1: #4f46e5; --blob2: #0ea5a4; --blob3: #9333ea; --blob-o: .38;
+  --glow: rgba(139, 156, 255, .16); --shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 20px 50px -20px rgba(0,0,0,.6);
+  --dot: rgba(255, 255, 255, .07);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f6f7fb; --bg2: #eef0f6; --panel: rgba(255, 255, 255, .72); --panel-solid: #ffffff;
+  --ink: #12141c; --ink2: #2c3140; --muted: #5f6678; --line: rgba(15, 20, 40, .09); --line2: rgba(15, 20, 40, .16);
+  --accent: #4f5bd5; --accent2: #0e9f9a; --accent-ink: #ffffff;
+  --black: #12141c; --black-bg: rgba(15, 20, 40, .07);
+  --grey: #8a5a00; --grey-bg: #fff1d1;
+  --ok: #157a46; --ok-bg: #dff4e8;
+  --red: #b42318; --red-bg: #fde6e3;
+  --watch: #1d5fae; --watch-bg: #e3eefc;
+  --blob1: #a5b4fc; --blob2: #99f6e4; --blob3: #f0abfc; --blob-o: .55;
+  --glow: rgba(79, 91, 213, .12); --shadow: 0 1px 2px rgba(15,20,40,.05), 0 18px 40px -24px rgba(15,20,40,.25);
+  --dot: rgba(15, 20, 40, .07);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f6f7fb; --bg2: #eef0f6; --panel: rgba(255, 255, 255, .72); --panel-solid: #ffffff;
+    --ink: #12141c; --ink2: #2c3140; --muted: #5f6678; --line: rgba(15, 20, 40, .09); --line2: rgba(15, 20, 40, .16);
+    --accent: #4f5bd5; --accent2: #0e9f9a; --accent-ink: #ffffff;
+    --black: #12141c; --black-bg: rgba(15, 20, 40, .07);
+    --grey: #8a5a00; --grey-bg: #fff1d1;
+    --ok: #157a46; --ok-bg: #dff4e8;
+    --red: #b42318; --red-bg: #fde6e3;
+    --watch: #1d5fae; --watch-bg: #e3eefc;
+    --blob1: #a5b4fc; --blob2: #99f6e4; --blob3: #f0abfc; --blob-o: .55;
+    --glow: rgba(79, 91, 213, .12); --shadow: 0 1px 2px rgba(15,20,40,.05), 0 18px 40px -24px rgba(15,20,40,.25);
+    --dot: rgba(15, 20, 40, .07);
+    color-scheme: light;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); min-height: 100vh; overflow-x: hidden;
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable", "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased; }
+.mono, .num, .n, td.num { font-family: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+code { font-size: .9em; padding: 1px 5px; border-radius: 5px; background: var(--black-bg); }
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+/* ---------- ambient background: gradient mesh + dot grid ---------- */
+.aura { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.aura i { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(90px); opacity: var(--blob-o); will-change: transform; }
+.aura i:nth-child(1) { background: var(--blob1); top: -30vmax; left: -15vmax; animation: drift1 26s ease-in-out infinite alternate; }
+.aura i:nth-child(2) { background: var(--blob2); top: -25vmax; right: -25vmax; animation: drift2 32s ease-in-out infinite alternate; opacity: calc(var(--blob-o) * .7); }
+.aura i:nth-child(3) { background: var(--blob3); top: 30vh; left: 30vw; width: 45vmax; height: 45vmax; animation: drift3 38s ease-in-out infinite alternate; opacity: calc(var(--blob-o) * .45); }
+@keyframes drift1 { to { transform: translate(18vw, 12vh) scale(1.15); } }
+@keyframes drift2 { to { transform: translate(-16vw, 18vh) scale(.9); } }
+@keyframes drift3 { to { transform: translate(-22vw, -10vh) scale(1.2); } }
+.grid-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+          mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%); }
+
+/* ---------- top bar ---------- */
+.bar { position: sticky; top: 0; z-index: 20; backdrop-filter: saturate(160%) blur(16px); -webkit-backdrop-filter: saturate(160%) blur(16px);
+  background: color-mix(in srgb, var(--bg) 70%, transparent); border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top); transition: box-shadow .3s; }
+.bar.scrolled { box-shadow: 0 10px 30px -18px rgba(0,0,0,.6); }
+.bar-in { max-width: 1280px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; color: var(--ink); }
+.brand:hover { text-decoration: none; }
+.logo { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 800;
+  background: conic-gradient(from 200deg, #6366f1, #22d3ee, #a855f7, #6366f1); box-shadow: 0 0 18px -2px rgba(99,102,241,.7); }
+.nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { color: var(--muted); font-size: 13px; padding: 6px 10px; border-radius: 8px; white-space: nowrap; transition: color .2s, background .2s; }
+.nav a:hover, .nav a.on { color: var(--ink); background: var(--black-bg); text-decoration: none; }
+.kbd-btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line2); background: var(--panel); color: var(--muted);
+  padding: 6px 8px 6px 12px; border-radius: 10px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; transition: border-color .2s, color .2s; }
+.kbd-btn:hover { color: var(--ink); border-color: var(--accent); }
+kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line2); background: var(--black-bg); color: var(--ink2); }
+.icon-btn { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line2); background: var(--panel);
+  color: var(--ink2); cursor: pointer; transition: transform .3s cubic-bezier(.2,.8,.2,1), border-color .2s; flex: none; }
+.icon-btn:hover { border-color: var(--accent); transform: rotate(20deg); }
+@media (max-width: 720px) { .nav { display: none; } .kbd-btn kbd { display: none; } .bar-in { justify-content: space-between; } }
+
+/* ---------- hero ---------- */
+.hero { max-width: 1280px; margin: 0 auto; padding: 44px 16px 18px; display: flex; flex-wrap: wrap; gap: 18px 32px; align-items: flex-end; justify-content: space-between; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  border: 1px solid var(--line2); border-radius: 999px; padding: 4px 12px 4px 8px; background: var(--panel); }
+.live { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 var(--ok); animation: ping 2.2s infinite; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 70%, transparent); } 80%, 100% { box-shadow: 0 0 0 8px transparent; } }
+h1 { margin: 14px 0 6px; font-size: clamp(32px, 5.4vw, 58px); line-height: 1.02; letter-spacing: -.035em; font-weight: 700; }
+.grad { background: linear-gradient(100deg, var(--ink) 20%, var(--accent) 55%, var(--accent2) 80%, var(--ink));
+  background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 9s ease-in-out infinite alternate; }
+@keyframes sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.lede { color: var(--ink2); font-size: 16px; max-width: 62ch; margin: 0; }
+.lede b { color: var(--ink); }
+.clock { text-align: right; }
+.clock .t { font-size: 34px; font-weight: 600; letter-spacing: -.02em; line-height: 1; }
+.clock .s { color: var(--muted); font-size: 13px; margin-top: 6px; }
+@media (max-width: 720px) { .clock { text-align: left; } .hero { padding-top: 28px; } }
+
+/* ---------- layout ---------- */
+main { max-width: 1280px; margin: 0 auto; padding: 8px 16px 48px; display: grid; gap: 16px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.span-12 { grid-column: span 12; } .span-8 { grid-column: span 8; } .span-4 { grid-column: span 4; } .span-6 { grid-column: span 6; }
+@media (max-width: 960px) { .span-8, .span-4, .span-6 { grid-column: span 12; } }
+h2 { margin: 0; font-size: 17px; letter-spacing: -.01em; font-weight: 650; }
+h3 { margin: 18px 0 8px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); font-weight: 650; }
+.sub { color: var(--muted); font-size: 13px; }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.card-h .ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--accent2) 20%, transparent));
+  border: 1px solid var(--line2); color: var(--ink); }
+.card-h .ttl { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+/* glass card with cursor spotlight */
+.card, .tile { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; min-width: 0;
+  backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); box-shadow: var(--shadow); isolation: isolate; }
+.card::before, .tile::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; z-index: -1;
+  background: radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), color-mix(in srgb, var(--accent) 70%, transparent), transparent 45%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: opacity .3s; }
+.card::after, .tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: radial-gradient(500px circle at var(--mx, -999px) var(--my, -999px), var(--glow), transparent 40%); opacity: 0; transition: opacity .3s; }
+.card:hover::before, .card:hover::after, .tile:hover::before, .tile:hover::after { opacity: 1; }
+
+/* scroll-in reveal */
+.reveal { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(4px);
+  transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1), filter .7s; transition-delay: var(--d, 0ms); }
+.reveal.in { opacity: 1; transform: none; filter: none; }
+
+/* ---------- banners ---------- */
+.banner { grid-column: span 12; border-radius: 14px; padding: 12px 16px 12px 44px; border: 1px solid; position: relative; font-size: 14px; }
+.banner::before { content: "!"; position: absolute; left: 14px; top: 12px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 800; font-size: 12px; color: var(--accent-ink); }
+.banner.warn { background: var(--red-bg); border-color: color-mix(in srgb, var(--red) 50%, transparent); }
+.banner.warn::before { background: var(--red); animation: ping-red 1.8s infinite; }
+.banner.info { background: var(--grey-bg); border-color: color-mix(in srgb, var(--grey) 45%, transparent); }
+.banner.info::before { content: "i"; background: var(--grey); }
+@keyframes ping-red { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 60%, transparent); } 80%, 100% { box-shadow: 0 0 0 10px transparent; } }
+
+/* ---------- bento tiles ---------- */
+.bento { grid-column: span 12; display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 960px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tile { padding: 18px 18px 16px; overflow: hidden; display: flex; flex-direction: column; gap: 4px; min-height: 150px; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.tile:hover { transform: translateY(-3px); }
+.tile .k { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .02em; display: flex; align-items: center; gap: 8px; }
+.tile .k .dot { width: 8px; height: 8px; border-radius: 50%; }
+.tile .n { font-size: clamp(36px, 4.4vw, 52px); font-weight: 600; line-height: 1; letter-spacing: -.04em; margin-top: auto; }
+.tile .l { color: var(--ink2); font-size: 13px; }
+.tile .foot { color: var(--muted); font-size: 12px; }
+.tile .spark { position: absolute; right: -20px; bottom: -30px; width: 150px; height: 150px; border-radius: 50%; opacity: .5; filter: blur(30px); z-index: -1; }
+.tile.ring-tile { flex-direction: row; align-items: center; gap: 16px; }
+.ring { position: relative; width: 96px; height: 96px; flex: none; }
+.ring svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+.ring .track { stroke: var(--line2); }
+.ring .bar-c { stroke: url(#ringGrad); stroke-linecap: round; transition: stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1); }
+.ring .mid { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; line-height: 1; }
+.ring .mid b { font-size: 26px; font-weight: 600; letter-spacing: -.03em; }
+.ring .mid small { display: block; font-size: 10px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-top: 3px; }
+
+/* ---------- pills ---------- */
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; line-height: 1.6; vertical-align: 1px; }
+.pill.black { background: var(--black-bg); color: var(--black); }
+.pill.grey { background: var(--grey-bg); color: var(--grey); }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.red { background: var(--red-bg); color: var(--red); }
+.pill.watch { background: var(--watch-bg); color: var(--watch); font-weight: 600; letter-spacing: 0; }
+.pill.new { background: linear-gradient(90deg, var(--accent), var(--accent2)); color: var(--accent-ink); }
+.pill.pulse::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+
+/* ---------- tables & lists ---------- */
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; position: sticky; top: 0; background: var(--panel-solid); z-index: 1; }
+tbody tr { transition: background .2s; }
+tbody tr:hover { background: var(--black-bg); }
+td.num { color: var(--muted); white-space: nowrap; font-size: 13px; }
+.scroll { overflow: auto; }
+.meter { position: relative; height: 6px; border-radius: 6px; background: var(--black-bg); min-width: 80px; overflow: hidden; }
+.meter i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; width: 0;
+  background: linear-gradient(90deg, var(--grey), color-mix(in srgb, var(--red) 80%, var(--grey))); transition: width 1.2s cubic-bezier(.2,.8,.2,1); }
+.blacklist { display: grid; gap: 8px; }
+.blacklist div { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 12px; font-weight: 600;
+  background: linear-gradient(90deg, var(--red-bg), transparent 90%); border: 1px solid color-mix(in srgb, var(--red) 25%, transparent); }
+.blacklist div span:first-child { display: flex; align-items: center; gap: 10px; }
+.blacklist div span:first-child::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); animation: blink 2s ease-in-out infinite; }
+.change { font-size: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
+.change:last-child { border: 0; }
+
+/* ---------- inputs & buttons ---------- */
+input[type=search], input[type=text] { width: 100%; padding: 11px 14px; font: inherit; font-size: 15px; border-radius: 12px;
+  border: 1px solid var(--line2); background: color-mix(in srgb, var(--bg) 60%, transparent); color: var(--ink); outline: none; transition: border-color .2s, box-shadow .2s; }
+input[type=search]:focus, input[type=text]:focus { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }
+.bigsearch { position: relative; }
+.bigsearch input { padding: 16px 18px 16px 48px; font-size: 17px; border-radius: 14px; }
+.bigsearch svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+#lookup-result { margin-top: 12px; font-size: 14px; display: grid; gap: 8px; }
+#lookup-result > div { animation: rise .35s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.toolbar input[type=search] { flex: 1 1 240px; width: auto; }
+.tabs { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 12px; background: var(--black-bg); border: 1px solid var(--line); position: relative; }
+.tabs button { position: relative; z-index: 1; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 9px; font: inherit; font-size: 13px; cursor: pointer; transition: color .2s; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-pressed=true] { color: var(--ink); background: var(--panel-solid); box-shadow: 0 1px 3px rgba(0,0,0,.25), 0 0 0 1px var(--line2); }
+.btn { border: 1px solid var(--line2); background: var(--panel); color: var(--ink); padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+label.chk { font-size: 13px; color: var(--muted); display: inline-flex; gap: 8px; align-items: center; cursor: pointer; user-select: none; }
+.switch { appearance: none; -webkit-appearance: none; width: 34px; height: 20px; border-radius: 999px; background: var(--line2); position: relative; cursor: pointer; transition: background .25s; margin: 0; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .3s cubic-bezier(.3,1.4,.5,1); box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.switch:checked { background: var(--accent); }
+.switch:checked::after { transform: translateX(14px); }
+
+/* ---------- news ---------- */
+.feed { margin-bottom: 18px; }
+.feed-h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.feed-h b { font-size: 13px; color: var(--ink2); }
+.item { padding: 10px 10px; margin: 0 -10px; border-radius: 10px; transition: background .2s, transform .2s; animation: rise .4s cubic-bezier(.2,.8,.2,1) both; }
+.item:hover { background: var(--black-bg); }
+.item a.t { font-weight: 600; color: var(--ink); line-height: 1.4; }
+.item a.t:hover { color: var(--accent); text-decoration: none; }
+.meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-top: 4px; }
+.sum { font-size: 13px; color: var(--muted); margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.err { font-size: 13px; color: var(--red); }
+.empty { color: var(--muted); font-size: 14px; padding: 10px 0; }
+
+/* ---------- checklist ---------- */
+ul.plain { list-style: none; padding: 0; margin: 0; }
+.check li { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.check li:last-child { border-bottom: 0; }
+.check input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 20px; height: 20px; margin: 1px 0 0; border-radius: 7px; border: 1.5px solid var(--line2);
+  background: transparent; cursor: pointer; display: grid; place-items: center; transition: background .25s, border-color .25s, transform .2s; }
+.check input[type=checkbox]:hover { border-color: var(--accent); }
+.check input[type=checkbox]:active { transform: scale(.85); }
+.check input[type=checkbox]::after { content: ""; width: 10px; height: 5px; border: 2px solid var(--accent-ink); border-top: 0; border-right: 0; transform: rotate(-45deg) scale(0); margin-top: -2px; transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+.check input[type=checkbox]:checked { background: linear-gradient(135deg, var(--accent), var(--accent2)); border-color: transparent; }
+.check input[type=checkbox]:checked::after { transform: rotate(-45deg) scale(1); }
+.check li span { transition: color .3s; position: relative; }
+.check li.done span { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.check .x { margin-left: auto; padding: 0 8px; line-height: 20px; opacity: .6; }
+.progress { height: 6px; border-radius: 6px; background: var(--black-bg); overflow: hidden; margin: 2px 0 6px; }
+.progress i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.alldone { background: linear-gradient(90deg, var(--ok), var(--accent2), var(--ok)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; animation: sheen 2.5s linear infinite; }
+
+/* ---------- timeline ---------- */
+.timeline { position: relative; padding-left: 4px; }
+.event { display: grid; grid-template-columns: 64px 18px 1fr; gap: 8px; padding: 8px 0; position: relative; font-size: 14px; }
+.event .d { font-weight: 600; font-size: 13px; text-align: right; }
+.event .d small { display: block; color: var(--muted); font-weight: 400; font-size: 11px; }
+.event .rail { position: relative; display: flex; justify-content: center; }
+.event .rail::before { content: ""; position: absolute; top: -8px; bottom: -8px; width: 1px; background: var(--line2); }
+.event:first-child .rail::before { top: 10px; } .event:last-child .rail::before { bottom: calc(100% - 10px); }
+.event .rail i { position: relative; width: 11px; height: 11px; border-radius: 50%; margin-top: 4px; background: var(--panel-solid); border: 2px solid var(--accent); }
+.event.soon .rail i { background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+.event.past { opacity: .45; }
+.event.past .rail i { border-color: var(--muted); }
+
+/* ---------- sanctions ---------- */
+.sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 960px) { .sgrid { grid-template-columns: 1fr; } }
+.slist { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0; background: color-mix(in srgb, var(--bg) 35%, transparent); }
+.slist-h { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; align-items: baseline; }
+.slist-h b { font-size: 15px; }
+.big-n { font-size: 28px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; margin: 8px 0 2px; }
+details { border-top: 1px solid var(--line); padding: 8px 0; font-size: 14px; }
+details summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
+details summary::-webkit-details-marker { display: none; }
+details summary::before { content: "›"; display: inline-block; width: 10px; color: var(--muted); transition: transform .25s; font-weight: 700; }
+details[open] summary::before { transform: rotate(90deg); }
+details ul { margin: 6px 0 0; padding-left: 18px; }
+details li { padding: 2px 0; }
+
+/* ---------- links ---------- */
+.links { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 24px; }
+.links h3 { margin-top: 0; }
+.links a { display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; color: var(--ink2); transition: background .2s, color .2s; }
+.links a::after { content: "↗"; opacity: 0; transform: translate(-4px, 4px); transition: opacity .2s, transform .25s; color: var(--accent); }
+.links a:hover { background: var(--black-bg); color: var(--ink); text-decoration: none; }
+.links a:hover::after { opacity: 1; transform: none; }
+
+footer { max-width: 1280px; margin: 0 auto; padding: 0 16px calc(36px + env(safe-area-inset-bottom)); color: var(--muted); font-size: 12px; }
+
+/* ---------- command palette ---------- */
+.pal { position: fixed; inset: 0; z-index: 50; display: none; place-items: start center; padding: 12vh 16px 16px; background: rgba(4, 5, 10, .5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.pal.open { display: grid; animation: fade .2s ease both; }
+@keyframes fade { from { opacity: 0; } }
+.pal-box { width: min(640px, 100%); background: var(--panel-solid); border: 1px solid var(--line2); border-radius: 18px; overflow: hidden;
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.03) inset; animation: pop .28s cubic-bezier(.2,1.2,.4,1) both; }
+@keyframes pop { from { opacity: 0; transform: translateY(-8px) scale(.97); } }
+.pal-box input { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 18px 20px; font-size: 17px; background: transparent; box-shadow: none !important; }
+.pal-list { max-height: min(56vh, 420px); overflow: auto; padding: 6px; }
+.pal-grp { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 10px 12px 4px; font-weight: 650; }
+.pal-it { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 14px; color: var(--ink2); }
+.pal-it .g { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--black-bg); flex: none; font-size: 13px; }
+.pal-it .r { margin-left: auto; font-size: 12px; color: var(--muted); }
+.pal-it.sel { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--ink); }
+.pal-foot { display: flex; gap: 14px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+
+/* ---------- toast ---------- */
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; z-index: 60; pointer-events: none;
+  background: var(--panel-solid); border: 1px solid var(--line2); border-radius: 999px; padding: 10px 18px; font-size: 14px; box-shadow: 0 20px 40px -12px rgba(0,0,0,.5);
+  transition: opacity .3s, transform .4s cubic-bezier(.2,1.3,.4,1); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.burst { position: fixed; pointer-events: none; z-index: 70; width: 8px; height: 8px; border-radius: 2px; animation: burst .9s cubic-bezier(.1,.7,.3,1) forwards; }
+@keyframes burst { to { transform: translate(var(--bx), var(--by)) rotate(var(--br)); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .reveal { opacity: 1; transform: none; filter: none; }
+  html { scroll-behavior: auto; }
+}
+@media print { .aura, .grid-bg, .bar, .pal, .toast { display: none !important; } .card, .tile { backdrop-filter: none; box-shadow: none; } .reveal { opacity: 1; transform: none; filter: none; } }
+</style>
+</head>
+<body>
+<div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grid-bg" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b9cff"/><stop offset="1" stop-color="#5ee7df"/></linearGradient></defs>
+</svg>
+
+<div class="bar" id="bar">
+  <div class="bar-in">
+    <a class="brand" href="#top"><span class="logo">M</span><span>MLRO Brief</span></a>
+    <nav class="nav" id="nav" aria-label="Sections"></nav>
+    <button class="kbd-btn" id="open-pal" aria-label="Search and jump (Ctrl K)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      Search <kbd id="kbd-hint">Ctrl K</kbd></button>
+    <button class="icon-btn" id="theme" aria-label="Switch light or dark theme" title="Theme">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</div>
+
+<header class="hero" id="top">
+  <div>
+    <span class="eyebrow"><span class="live"></span><span id="generated"></span></span>
+    <h1><span id="greet">Good morning</span>.<br><span class="grad">MLRO Morning Brief</span></h1>
+    <p class="lede" id="lede"></p>
+  </div>
+  <div class="clock"><div class="t mono" id="clock"></div><div class="s" id="today"></div></div>
+</header>
+<main id="app"></main>
+<footer>
+  This dashboard collects public information for convenience. Before acting on it, check the official
+  FATF, sanctions authority and TCI regulator publications. List data comes from <code>data/fatf_lists.json</code>;
+  update that file after each FATF plenary.
+</footer>
+
+<div class="pal" id="pal" role="dialog" aria-modal="true" aria-label="Search and jump">
+  <div class="pal-box">
+    <input type="text" id="pal-q" placeholder="Jump to a section, look up a country, search headlines…" autocomplete="off" aria-label="Search">
+    <div class="pal-list" id="pal-list" role="listbox"></div>
+    <div class="pal-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const DATA = {"generated": "2026-12-18T16:04:11.710638+00:00", "today": "2026-12-18", "fatf": {"_comment": "Curated baseline of FATF public statements. The dashboard checks fatf-gafi.org each run and warns you when a newer statement exists than 'as_of' below. After each plenary, update this file from the official FATF pages (links in 'sources').", "as_of": "2026-10-30", "as_of_label": "FATF Plenary, 28-30 October 2026", "next_plenary": {"label": "February 2027", "note": "Dates not yet announced by FATF. Check fatf-gafi.org/en/calendars/events.html."}, "sources": {"black_list": "https://www.fatf-gafi.org/en/publications/High-risk-and-other-monitored-jurisdictions/call-for-action-october-2026.html", "grey_list": "https://www.fatf-gafi.org/en/publications/High-risk-and-other-monitored-jurisdictions/increased-monitoring-october-2026.html", "outcomes": "https://www.fatf-gafi.org/en/publications/Fatfgeneral/outcomes-fatf-plenary-october-2026.html", "topic_page": "https://www.fatf-gafi.org/en/topics/high-risk-and-other-monitored-jurisdictions.html"}, "black_list": [{"country": "Democratic People's Republic of Korea", "iso": "KP", "measure": "Countermeasures"}, {"country": "Iran", "iso": "IR", "measure": "Countermeasures"}, {"country": "Myanmar", "iso": "MM", "measure": "Enhanced due diligence"}], "grey_list": [{"country": "Angola", "iso": "AO", "listed_since": "2024-10", "months_listed": 26}, {"country": "Bolivia", "iso": "BO", "listed_since": "2025-06", "months_listed": 18}, {"country": "Bosnia and Herzegovina", "iso": "BA", "listed_since": "2026-06", "months_listed": 6}, {"country": "Cameroon", "iso": "CM", "listed_since": "2023-06", "months_listed": 42}, {"country": "Haiti", "iso": "HT", "listed_since": "2021-06", "months_listed": 66}, {"country": "Iraq", "iso": "IQ", "listed_since": "2026-06", "months_listed": 6}, {"country": "Kenya", "iso": "KE", "listed_since": "2024-02", "months_listed": 34}, {"country": "Kuwait", "iso": "KW", "listed_since": "2026-02", "months_listed": 10}, {"country": "Lao PDR", "iso": "LA", "listed_since": "2025-02", "months_listed": 22}, {"country": "Lebanon", "iso": "LB", "listed_since": "2024-10", "months_listed": 26}, {"country": "Nepal", "iso": "NP", "listed_since": "2025-02", "months_listed": 22}, {"country": "Papua New Guinea", "iso": "PG", "listed_since": "2026-02", "months_listed": 10}, {"country": "South Sudan", "iso": "SS", "listed_since": "2021-06", "months_listed": 66}, {"country": "Syria", "iso": "SY", "listed_since": "2010-02", "months_listed": 202}, {"country": "Venezuela", "iso": "VE", "listed_since": "2024-06", "months_listed": 30}, {"country": "Vietnam", "iso": "VN", "listed_since": "2023-06", "watch": "FATF warned in October 2026 that it will consider next steps if Vietnam makes no tangible progress by the next plenary.", "months_listed": 42}, {"country": "Virgin Islands (UK)", "iso": "VG", "listed_since": "2025-06", "watch": "Fellow UK Overseas Territory and Caribbean neighbour", "months_listed": 18}, {"country": "Yemen", "iso": "YE", "listed_since": "2010-02", "months_listed": 202}], "history": [{"date": "2026-10-30", "label": "October 2026 Plenary", "added": [], "removed": ["Bulgaria", "Côte d'Ivoire", "Democratic Republic of the Congo", "Monaco"]}, {"date": "2026-06-19", "label": "June 2026 Plenary", "added": ["Bosnia and Herzegovina", "Iraq"], "removed": ["Algeria", "Namibia"]}, {"date": "2026-02-13", "label": "February 2026 Plenary", "added": ["Kuwait", "Papua New Guinea"], "removed": []}, {"date": "2025-10-24", "label": "October 2025 Plenary", "added": [], "removed": ["Burkina Faso", "Mozambique", "Nigeria", "South Africa"]}, {"date": "2025-06-13", "label": "June 2025 Plenary", "added": ["Bolivia", "Virgin Islands (UK)"], "removed": ["Croatia", "Mali", "Tanzania"]}], "other_lists": [{"name": "EU high-risk third countries", "note": "Largely mirrors FATF. Last amended by Delegated Regulations (EU) 2026/46 (adds Russia) and 2026/83 (adds Bolivia and the Virgin Islands (UK)), published 9 January 2026. Check the Official Journal for later changes.", "url": "https://eur-lex.europa.eu/eli/reg_del/2016/1675/oj"}, {"name": "UK high-risk third countries (MLRs Schedule 3ZA)", "note": "Relevant to TCI as a UK Overseas Territory; the UK list tracks FATF statements.", "url": "https://www.gov.uk/search/all?keywords=money+laundering+advisory+notice+high+risk+third+countries&order=updated-newest"}]}, "fatf_status": {"checked": false, "newer": [], "error": "HTTPError: HTTP Error 403: Forbidden", "plenary_passed": false}, "sections": [{"id": "tci", "title": "Turks & Caicos and the Caribbean", "feeds": [{"name": "TCI financial and regulatory news", "url": "https://news.google.com/rss/search?q=%22Turks+and+Caicos%22+(financial+OR+bank+OR+%22money+laundering%22+OR+FSC+OR+sanctions+OR+fraud)+when:30d&hl=en-US&gl=US&ceid=US:en", "items": [{"title": "EU 22nd Russia sanctions package hits KuCoin and crypto", "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOWS1HZnoyNXNXLWlQYnB5ZzhfZVVqSVdSeVV5UDBRZ05FLVlkTVVfWUc4X2pMN3FHclUyN1lXaGJKZlF4RC1kOWFsV091dWJ4dTJMNWRpV2N6dlNGcnJPX2NrWG9vM0tlRFU5cW9Md0sxRXp2YmJIbWt4UmY1QlFDQi1BWXRwWlZJeEtWWm9nUlBGVkxnTG93c2VYcFNGTFNOZXNyN1gzRjNpWHRQdWtvM2tIOGRjQQ?oc=5", "date": "2026-12-18T14:48:04+00:00", "source": "The Paypers", "summary": "", "watch": []}, {"title": "Brussels Bans Kyrgyzstan’s Entire Crypto Sector in Major Crackdown on Russian Sanctions Evasion", "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPYlVKWkFCQXAwN2RhSzJXMExac3JGb3N3UHJha3Jxcmg1X0xtYk56RTNmamdxZWRzVXhDUTRLenFta0p6bjZRTmNYMWEzcGNOb25aT1BObmlyVUJkTlN4UF9pd3pRQlBJcl9SblFabEo3OVBwaVZ1MnRSbzlHRUhqT0xGMktSX0N2MXR0ZGJvU09TeUxzcGNEeG83S0xjXzhGWUZRaGQ1NEpTYVZFVldTOFVyNl9SNGlNVW80TUx2V3FiUQ?oc=5", "date": "2026-12-18T10:08:19+00:00", "source": "Organized Crime and Corruption Reporting Project | OCCRP", "summary": "", "watch": []}, {"title": "Wilkerson signs regional financial crime pact at CFATF Plenary", "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOVEw1WUNNT0NxMGVTc095akNySWNrWG83d0xrSFYxVWVWZlpKYVZrRl9RTk5vRkFDbzJfcGpXdXZuaGxOa1R2UHdTODZSWldabTVQYVRZemdCZk91TFJSWVRVQXR6cm9VNGNCMUFmWTNMMmtma0V2SkcyVktmaE5PZ1pJVQ?oc=5", "date": "2026-12-18T10:06:17+00:00", "source": "Bermuda Broadcasting Company", "summary": "", "watch": ["CFATF"]}, {"title": "U.S. Sanctions 17 People, 6 Firms in Alleged Cocaine Network Linked to Ex-Bahamian Police Chief", "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNczR3T1dBTk9yNk15WVp6WHdBbEZtSWItWFhhSnQwTVU5aVNWUm52Nm9jQktsRDVzbERnRTlvRk5ueEtVM21PemdQWXlsS3RzX21Kdkdib092NjRpNVV4aVZqZzQ0ODVKY0hmTU5kb2pnSV9MQWpmd3N3aWlFa204RkNxM0t5Zw?oc=5", "date": "2026-12-18T04:05:18+00:00", "source": "Latin Times", "summary": "", "watch": []}, {"title": "Factbox-What’s in the EU’s 22nd package of sanctions against Russia?", "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxQQm9Oay1tY09tZWZtOEtjS3dGVk9BQ29aU1ZGZXlkTy12N001VEw0aGk1ZkJMNnFGOFgwSDlSTTJNb2szVnZyX2FnV0xsM3A4aklscjFycjJsWmpZTGlvSzV3UzB5N210YjJaUjM3Q2lqTzU2bjVYR1NVMmVWd3FRRjJqejJqNnltX3NkZ2pJYXhXcDU2MEhzbTcyOEU5eEZGUGlKUmxmZElmTE1ENEczVjR2RU1maXE0OC1RSWVlb3pLWHJ3U2pDSWpMVGtZZG1HalhYSjhOTkJ1aURSU3p6MF9n?oc=5", "date": "2026-12-18T02:15:28+00:00", "source": "Internazionale", "summary": "", "watch": []}, {"title": "KuCoin Challenges EU Transaction Ban Over Russia Sanctions", "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQRzBQNVEwb2N5V0hUa2dPTFVNbjFQZnlNcElDWHp2RnZIX2d6aDlXNVp3WEM3ZEV3THpHZzlOaGUtRVY5ekJvQ0ZTQXltY1YzaDdoZjk3ejIwTExjMTNOOXNmVEpqQU5IdVV0QVJNZm82SlpFcnM3VVd5V3NaSkFyUHh0akQwYkFYamRHWGstSQ?oc=5", "date": "2026-12-18T01:20:28+00:00", "source": "Crypto Economy", "summary": "", "watch": []}, {"title": "EU Sanctions Target Crypto Platforms Linked to Russian Payment Networks", "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE1VM0xFLUREbVVQTlQ4VTRtcTFpWFRnQ09aRm9VYlRaZmNwa1BoVzdWUFBuS3NVQVVsbTZyUGNaYlFTRkY2ZG03akZjQnVmd0c3X1piUkF5SDVDY2s4TG9KQ3o1ckY5UUd4NG5EdFlVR2dnUQ?oc=5", "date": "2026-12-18T01:20:28+00:00", "source": "Crypto Economy", "summary": "", "watch": []}, {"title": "EU Adopts 22nd Russia Sanctions Package Targeting Crypto Networks: 30 outlets compared", "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxOVXpycXVtRjFvY3phM0tHYWtKOG5KZkUycVp0WjdIc3RhNXFnRUl0bnI2UG5UWUx5TWJSRVVNbkJPeHU0WVdEUTVpRFlkdkdCVFhJazNVeDRTUDZjTGtnbGc4WVFrbzlrRjh2VldrNElEN1V1Y0Z1YlJQdjhUeGVMcDhLa1FkQlZwNU5paE9XV25saDFwQThhWjFEeHJTb2ZKOXJHbWd5MnJ2TF8yVjZFRmR2bDFTelNTczJMMjdXVXJHc2FTWjZycWpfbUlESER1NG84dE9B?oc=5", "date": "2026-12-18T00:28:48+00:00", "source": "NewsCord", "summary": "", "watch": []}, {"title": "KuCoin Urges EU Users to Withdraw Before Jan. 7 as It Challenges Sanctions Ban", "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPSUJkM2dsamJVS2RTcmVTQmFrbkZQbmM4NlkySFlwQ0t1OEJqMk9fRG94d1AzUEVQTy0xVmxwQXRHdDNHVkNadDBLNW84TDlYQmZnR0d4ejVleXVWbFl1R0xPQWZBV0pja1ZsdTJyNUF2ZmR4TWtCc2FEdzU4VjNJOExsUHJFd0VFN0c2c0ItakVtRGNPZ05faXFFczVMRDM0WmQ4bG1n?oc=5", "date": "2026-12-17T21:36:47+00:00", "source": "FinanceFeeds", "summary": "", "watch": []}, {"title": "AG Attends CFATF Plenary In Turks & Caicos", "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5CYnRaSk9hQ3M2RnNYZ3BKbXhaZktaeGhwSG8wRzFIeHhVZFNIZjRuM3pVb1VVLUNpVHZJekNaNUYySmdKQnBIV0lTX18xaF9OR2lIOFRIYXg0aUdlbklOb2RSQ1BGLUVPelJMU3RCdFBjQ29QVUE?oc=5", "date": "2026-12-17T21:33:36+00:00", "source": "Bernews", "summary": "", "watch": ["CFATF"]}, {"title": "Treasury sanctions largest Bahamian drug network flooding U.S. with cocaine", "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOcENQYzVPbzZoY3MtZk9ITFJyeXBhSXYxLXVHeTlpcE5oTWIya3hwZDRUeHQ0cVk3eE9yVGJfT01MYXhnMjZYOVU3MXpWR0ljT3F5WDBQem1CRnMycG1TRnJ4aGp3Um9HV3VONjBDdEFPdHhNcllpSzY3MFJfVl9ZOTBDNWhFS0pIdHRzdkdwN21YaE9fX3htXzAwUnE5TVc3?oc=5", "date": "2026-12-17T20:50:00+00:00", "source": "Florida’s Voice", "summary": "", "watch": []}, {"title": "𝐑𝐨𝐚𝐝 𝐓𝐫𝐚𝐟𝐟𝐢𝐜 (𝐕𝐚𝐥𝐢𝐝𝐚𝐭𝐢𝐨𝐧) 𝐁𝐢𝐥𝐥 𝟐𝟎𝟐𝟔 Today, December 17, 2026, the Honourable Akierra Missick, Minister of Home Affairs and Transportation, presented the Road Traffic (Validation) Bill 2026 in Parliament. The Bill seeks to retrospectively valid", "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBGcVV1UjBJM0tOMmI4ZXRfdjR3dTZISVRpSHllQkl2M1Raa0V1VTdiMVJzcVBYd1dEQndhN01vMFJ0ZFNDTjZHR3phUFZHNkUwaUE?oc=5", "date": "2026-12-17T20:45:14+00:00", "source": "Instagram", "summary": "", "watch": []}], "error": null}, {"name": "CFATF and Caribbean AML", "url": "https://news.google.com/rss/search?q=(CFATF+OR+%22Caribbean+Financial+Action+Task+Force%22+OR+(Caribbean+%22money+laundering%22))+when:30d&hl=en-US&gl=US&ceid=US:en", "items": [{"title": "Financial Intelligence Agency director Dwayne Baker assumes chairmanship of CFATF Heads of FIUs Forum", "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNMjJvRTJCbWtfcHh6QlZxNXFINDF1RU81MXZNQ1FzYmtiQ0tiSG0xZnRKaTd4Zm9pSWdIaXNFQnZwdVJDVS1yVW5EYnFlNmZHMFlzTGhFa3g3c3NMd2pnVm1IU0hjaGpZM19xUFU0d0FvUVEzYWZzRlZJNDI0ODg5T0U2bWdqZndteFJPb3dmZWRIMy1qLXA4SXh1WkVwMFpjbnVHUjNvWGtwZ2FJd3ZMZjNEZ0g2ZVYwNDMyYjI1VUJGZjV1aklEV3hzVmhXdlla?oc=5", "date": "2026-12-16T00:36:59+00:00", "source": "TCI SUN Newspaper", "summary": "", "watch": ["CFATF"]}, {"title": "Former Bahamas police commissioner arrested in Miami on drug, money laundering allegations", "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPY2huM1lvQ0ZpRmMtM3dQMWhsTk1GdjFMdndGSlh0Y3RKUXM0ZDEwbk9BVEN3cVBkNlh5QmNjMmhxUE94ZmwwVE1aODJLckRrZWNia1ZlQU5KVzJEYm05NjhucEp4NnpiLWNnbGxIR0JHcC12MW1VX0NhU0thcno1d3BGUGJkcVlxcjkzR0ltRGtTajNza1BtVXZsWU5PMVNwcFNYU0FoZVRUZHVrcG8xTlM1OVFvX1YzRTJKeV9OZE5HV0NabHRsWUpaWHhoamUy?oc=5", "date": "2026-12-14T04:48:12+00:00", "source": "Caribbean National Weekly", "summary": "", "watch": ["Bahamas"]}, {"title": "TCI takes CFATF reins as Caribbean intensifies the war on financial crime", "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOSlEwVm8zNnpnM09RVE1INmEwVnJQbXoyLU5UOFRicUVtcmVRc1lrRmk2SDJJaXg3Y29tcE9iaHU2dWFLVGh0ZDhFZEFpd1lNczlSaUp5WGIxX2tjaVRoNjVVak5vaU1CbVFDZGViSzN5NmFKXy1VcGlnbEpldUVMb3d6elFzcFdMdVVQbndaMnFCX0NYWk1CQ2FrcEpCUXlMYWpBMW1zRHZBNHNJVmJyc0xHNA?oc=5", "date": "2026-12-12T21:45:37+00:00", "source": "Turks and Caicos Weekly News", "summary": "", "watch": ["TCI", "Caribbean", "CFATF"]}, {"title": "How cocaine allegedly moves from Costa Rica's banana trade to Italian mafia networks in Europe", "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOZ01SS2VTaG5EVTVtVjBZM1ZuRnExcjFMd2FxYTJ0b1Y1aUplalRhRnNtVjRJdDVENFFpc0dkZHZtWGM1MldUc1VSWTJTX2pBbG1ILVdYT2Z1LTNIT0RxZjktZG02VkpfMUU3eWFkQ2dEdXkyMlk1MUxiREF4LW9SdlFwRnJJZw?oc=5", "date": "2026-12-12T05:34:13+00:00", "source": "Latin Times", "summary": "", "watch": []}, {"title": "Italian Mafia in the Caribbean and Central America: Criminal Networks, Cocaine Routes, and Money Laundering — Part II", "link": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOamo4MS12YlJUM2FMUC1aTEUyWFhwM1QxWE5tMXlCQ3BTcTRjSDVENmZOR1JDWjhrMUZseFZKS1BPUnFYb1UyTWppQ3VkV1dTUnJDaVhUNjBLSHB6WFFRekJFMENRRHNVcUdENnpvMGxjVjh6Qkx3dTM0THNJWTRVZm03YUtzVF9hTjlzNXRPUUJ2RHUwc2lBdEhQWWxESEdjOFltNnB1cmNDYVctYS1kOTkzRkNtNFVzbXc4RG9QS2RkOVJYdC1xTnU4UHBhZFREdm1mclZPZUt1WDVHdUhHZWdxbER6UQ?oc=5", "date": "2026-12-11T11:00:32+00:00", "source": "Diálogo Américas", "summary": "", "watch": ["Caribbean"]}, {"title": "Trinidad police seize TT$2.1 million, firearms from properties linked to former PM Keith Rowley", "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxOcUNNdEJ6ZzJhSHYxd2twSnJrYVBIajliVTNvcFdDNkhxVFRKY29ENjN3U2tTLUx3aG9kd3hhbFRjQnlPandXdkVWX19zck0yaXZvQmRiaUpwMXFWODRWQkd0LWtER3ZTUG9JTzRnZndsV3dPWS11SzFUSjBrb2dwLUpXbW5ad19KWkllS0hZZzFDOWxNbGRpZG9OLXJhQnB4bVhOSFJEdmduNjV6WlNIZGpSTlhJQ29paVhiX1JuNmZRU1o1endwbGVDdjF3MU5XdmphMA?oc=5", "date": "2026-12-11T06:07:22+00:00", "source": "Caribbean National Weekly", "summary": "", "watch": []}, {"title": "On Wednesday, 2 December 2026, the Turks and Caicos Islands hosted the Opening Ceremony of the Caribbean Financial Action Task Force (CFATF) 63rd Plenary and Working Group Meetings at The Ritz-Carlton, Providenciales. The ceremony brought toge", "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5WZHJVM0dfQi11dnVBU05rV0RuR1RZVTNubk9PNDh4MkVzYzdxcDhBeExtLTNaeWQtUUducFZ2ZjM5aExfUTBGUkRGam4yS0MwM1E?oc=5", "date": "2026-12-03T08:00:00+00:00", "source": "Instagram", "summary": "", "watch": ["Turks and Caicos", "Providenciales", "Caribbean", "CFATF"]}, {"title": "ST. KITTS AND NEVIS WINS BACK-TO-BACK PRESTIGIOUS CARIBBEAN AWARDS FOR FIGHTING FINANCIAL CRIME", "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxOYndoRFF3QU9RM1g1OTBlM3dEOEV2NEEwejFGdHVvUnFNQ200Q2wydXFkT1E1Q2tjdG50dGVJdmg4NlhGa2oyaFZDUGFtOUhMWnkwWGZrWUFqM2hxendNNGJxR0N1M252ZzdWVVVzeHEzbWRQTGxHUmVwSGk0eEVrOXRSQjVBQXRnNnVULVVnMW1nWk8tbnlKel94UFZzYnR6ek51YUNvMEJhV0hSaDQzNWt0RV9Pc1VxcGQ0emRqWDhHTlNLZHZzUUJ1NA?oc=5", "date": "2026-12-03T08:00:00+00:00", "source": "SKNIS", "summary": "", "watch": ["Caribbean"]}, {"title": "Global Watchdog Raps US over Weak Beneficial Ownership Rules", "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPbXlkR2V0aE5OeVg4dVNuZXVuZldsR0sxcVhlazBncDJrRWJCU2NwOXh5Z3BDaDdkdjlNTWJFNEgwRnVYQXRrZFBXT3VrTTE0MzUxSzlCZ2w2cUNUdWY0N0ZBT0xXdEJBRGM2dE5PeW5ZUUNFUXNOQ0JRZk1GT1dSOTlIZVhic2hkaU1ueDU0M2h6Y2JG?oc=5", "date": "2026-12-02T08:00:00+00:00", "source": "Organized Crime and Corruption Reporting Project | OCCRP", "summary": "", "watch": ["beneficial owner"]}], "error": null}, {"name": "UK Overseas Territories: beneficial ownership and finance", "url": "https://news.google.com/rss/search?q=%22Overseas+Territories%22+(%22beneficial+ownership%22+OR+%22money+laundering%22+OR+sanctions)+when:30d&hl=en-US&gl=US&ceid=US:en", "items": [{"title": "Constitution talks on ‘hold’ amid UK transparency push", "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOcEMzcXhmZ1dzNm1JdHVCdzZRMk10WVBhem92ZkowVzhrTmxoVWxKRWZVa0dKaDdBSWhqSmViQ1Y0Q0Eyb0JVYkJMNnUwcW1Nc1FjRVcwT3ZJOTI1UmxScy13X3NDS1hHMTQtbFJocFRhckNaX2QtSHFIbF9YOXJkWVZZenRWZw?oc=5", "date": "2026-12-17T13:50:18+00:00", "source": "The BVI Beacon", "summary": "", "watch": []}, {"title": "Ebanks hits out at UK over access demands", "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxObXZ5cGhKaDVKd0QycDdTdF95Z0lXZWk4YkktUVdQbVoyNzZtNnFRNlFwSlFDZWlySG9pZzdWOHgzRXBHQ3F2Q0lYTzcwMFFteTJsYnBKMjRTaE0wTG14eFhsb19EdU8td3ROT3lrakVrLWVqQnN0eXRHblU3dVdxUFZHWTNoMGM?oc=5", "date": "2026-12-14T17:04:09+00:00", "source": "Cayman News Service", "summary": "", "watch": []}, {"title": "Cayman Stands Firm Against Imposition of UK Direct Access to Our Beneficial Ownership Registers", "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQRTgySnF4TTlRMXRabDNoTDU4NlF1Yl9aN3JMQkxXRlB1ZXJqWGV5UUIyWDVJX09nN0RtRF9qS0F4SzBsdlM3ekEwNWFpR29MZHJJeWJMZmdTRVdYbm9EdHJYYk91TzJybGE4ZGlGQXpVOXViOHhkdk03WmxUemJKRGdiSzhwWjQ2bUdldXpYSkhjNjcweWtHOWgxUTdVdWxHbHUxUnNFenlRVFFoTFNUZW1hUUp0eU1xcEZUMXdVeTdONnVHalhYbmdSYw?oc=5", "date": "2026-12-14T15:52:59+00:00", "source": "Radio Cayman", "summary": "", "watch": ["Cayman", "beneficial owner"]}, {"title": "Cayman resists UK calls for fully public beneficial ownership register", "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPdjFsNV84bXdfYnhVVXRzVHNPU3JCdnVaWlRQQWtqeVItUjg5YVcxSkluZllzLXE4SmdNYlVsVGVoeC1panNaaWwyZ2M2NXprQXFrSmQ3aHpzQ09hT1FQR0IwM3lDOUhJZTluNEZfOWJLdmItck55Z3ppSlNBSjVzUjJwVGZuTS1WR0VkTjZhYkpGNVBMOExnREhoRTZZOHNnd3hnQzdYaW5FOVMxRVpYMXN3?oc=5", "date": "2026-12-11T05:01:05+00:00", "source": "Cayman Compass", "summary": "", "watch": ["Cayman", "beneficial owner"]}, {"title": "UK–BVI constitutional talks pause amid dispute over company records", "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOT1Y5clpKVkZ4cFV5YnlOaGJOaHd2VlRLdEtCckhuSnVIXy1RckJaTmhCN19FOF9wNkpUQnBkVjgyY0Z6LWdYSzlKT1pQV0thS3pyTHhCd0NaX3VuRlI4ZzlmSGVUQ1Z5bDhmS0RrY1o5YVBqZjZyVXZ4bzdzZ1YxbFYtdk9xWWdnYl9mbnpTV0xhaFNUN3RJUHdseWtxWkw2ZFhB?oc=5", "date": "2026-12-10T04:14:47+00:00", "source": "Antigua News", "summary": "", "watch": ["BVI"]}, {"title": "Premier downplays latest UK Order in Council threat", "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5VZWI4TGtmeTlBY09QT2toRkhvZjdBUUJ1U0FEMTBPQW4yTkR6aWtndU9tejJkY0VBaTRIMnNLQmV0OUQwSnBMYzliUjVjcVBQNkp2eEdNODVUMkxOcF9tUnJVUENnUDkxYkQ4RlhZNTBDaTVMV1BNRFhIa20?oc=5", "date": "2026-12-09T15:38:01+00:00", "source": "BVI News", "summary": "", "watch": []}, {"title": "Foreign Secretary reportedly considering imposing legislation on OTs to combat money laundering", "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOLU1BVWh2anBMY0hoOEMycVkxXzBKYVlNNUl2Q2Naak9nWDFmUy1kWF96Rm5aT1pCN3BZZjExU3MyeGc1N1VwTlMyYTByWlNJVVNTeDhTSlZ1dmdHNnNXQTliUUhhMkM5M09hVTZ0VERDZHFYbGVxbEZKTVY3ZC1hdloyUGNyTHZsekJVM0lCRzJyMDNVNlFxaDN6YnFoZGxxTEVoSDhjbE1HQWJXUEhqcU4wR1dlaEF3MWlz?oc=5", "date": "2026-12-07T08:00:00+00:00", "source": "Gibraltar Broadcasting Corporation", "summary": "", "watch": []}, {"title": "UK threatens legislative action against British Virgin Islands over money laundering: Report", "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPR05ndGhOakRvOGJUM1JkX21NWExTeEdObWhzUkMyZU1nYkRpckdEWWdsQ3c5SWJmS1VnRVFRNlVNQ3Z3ZlpHZlpzTkQtQl8xcDNxQjRYMFl5YnBac3lsSGNDUGlfcklzb1AwM3g0UzdBTmZKODJzSDlLZko3Ry0zVE9jcHdqb1hDaGU3S1l5SFl2MUFBVjlqUTNsWmdkOXFBYkdYZUZRT2lsU2QzdjhzaGVQZjM4a0ZCQXBPSEZSSUVuWTFlcmNSbWdVaw?oc=5", "date": "2026-12-05T16:08:06+00:00", "source": "Anadolu Ajansı", "summary": "", "watch": ["British Virgin Islands"]}, {"title": "Miliband threatens British Virgin Islands over money laundering", "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPQUZBeWViVEpXdTNUczJPUlhjYWt5eEpxWXNrdnJCV1JncTZuVzM3b0ljYkdZUWRMaUw3VDQtSExaUmw2S0lmQ3l5NDV5QTZnS01rUng5bFU2NGwxYTVSTlBjQ2FrVFNjR3BwNlc3UEFLQUc2ZVFHMjU3NGlhNzVUQmdkMW1vdmlSUlM3a1VMT3Z1eWF0MGVCUUYwVXVDaUJ4bGpBSWlYdw?oc=5", "date": "2026-12-05T08:00:00+00:00", "source": "The Telegraph", "summary": "", "watch": ["British Virgin Islands"]}, {"title": "UK Reassures Overseas Territories in the Caribbean of Their Security Needs", "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOV09DZWNkdXVOeFNLQkhEYkdwQTM4WjJTNmVLT0hQbTAxUU9zUkpGR0JmeU1iYVo3Vmp4c1FNdjdjY0lvQnVYQUNqS0NXeGxyS0lqSHdBY2E1OHhWd0QyNTA3S0p3VVYycjRHZE1JUmN0MHpVZWV3Sll4bnhFdHQtZVk5NjhVZWtVRzFkQmFxS2lqQlo1SmFjREFWZm5NU3QzY0NpaU12MHJOaWdUbmZyLXZRNlJ0U2dsTFMwMXVkVjI?oc=5", "date": "2026-12-03T08:00:00+00:00", "source": "Caribbean Today", "summary": "", "watch": ["Caribbean", "Overseas Territor"]}, {"title": "Joint Ministerial Council Communique 2026", "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPU29sbEZXLWw1LVcwTjZrUlJaM0dOZUhtRWlNM0F4NTIwenhiejFkSVM5allEZVV3cUVIdUxBNUVoT3R5Wl9lOUxBMk1IOENSQ2x2Q3VZZm4wem5uZFVuSjFoRUVnMHB4ckhHV3FIVTNGQldqb1hBMEktR1N3RGt2NGF3MA?oc=5", "date": "2026-12-03T08:00:00+00:00", "source": "Discover Montserrat", "summary": "", "watch": []}, {"title": "UK warns it could legislate for access to British Virgin Islands company records", "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQQ19oYzV3aVcyVm11VWJkUzJLMWlUMjNXUTJUall3UjZ4NG9LX25hWXp0XzB2c3czOHdKa082VUtiZkFpd1VteU9HZW5UVWIxRnNHMnNFWDFwY19naFltRnA3N0tsUGItb25tY2dtNFpwREF3OVVBcG9BcGVLbWRra2JHQXVPSG1BTmdQMklrdw?oc=5", "date": "2026-12-03T04:33:26+00:00", "source": "Antigua News", "summary": "", "watch": ["British Virgin Islands"]}], "error": null}]}, {"id": "fatf", "title": "FATF and global standards", "feeds": [{"name": "FATF news", "url": "https://news.google.com/rss/search?q=(FATF+OR+%22Financial+Action+Task+Force%22)+when:14d&hl=en-US&gl=US&ceid=US:en", "items": [{"title": "Montenegro improves measures against money laundering, terrorism financing", "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPQ1laZmFBenJScXdoT2hVeWRWOHR4T0RzX2VGaDZPQUpwSEFJMGVNbXVDbmxZVHdkSUI1YW5IbVcwYU1RcHJPZEphNWxFRzJyNkV4UHVoQVk5RmpWQXViMTNzNklGY3ZHWks1emlQRGZqeGwxd3U5WGRkMFQ3eGFWR0RRbFRJREczeXkzblk1dE9SX2FjMHV5aUY5ZkcxU2tLelZlWHJyV1NUdw?oc=5", "date": "2026-12-18T12:49:18+00:00", "source": "SeeNews", "summary": "", "watch": []}, {"title": "Kazakhstan earns positive ratings on all 40 FATF recommendations for first time", "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOcVZGRk9hbjZSQ1dqbUxHRl9lOGxoOW00VDN1eXFKSDFKUGlaekNwRWVVU202Q1pnTkIxMVNXZy1xUUpSVXFjRXRxQTJlTjM5VVhIZlBXQ1RJR2hzUnBYQUI3NEVCcUFiMmZaeEl2UkNCTGc3ZXA0ZnpYY1lSdnBJWnpQVUJtUllldVVmSHM3cFNqYndFQWJNWg?oc=5", "date": "2026-12-18T10:25:41+00:00", "source": "UrduPoint", "summary": "", "watch": []}, {"title": "FATF mutual evaluation of the United States: 5 fraud cases that ended in money laundering", "link": "https://news.google.com/rss/articles/CBMi1wJBVV95cUxNYmdlUUJRLUEtSzlXeHhCMkc1X0t5MElzQWsyZ1NIekFyMWJLM3VDUHhEMy0yQmNlUTh3SGkzbUJFM0NGUHp0cnIwdTc5ZkJIZXMxSDJpWFdVdGxaN3ZOVWNQc2pXWVpYM3BONWVyLXBoUklSN015T21zcnpUVGlfYWk2a2lwaEpsR0o5XzQ2UkRfZFZ5bHRJbWN0aVFDVkE1REI1U3gtX29vVHVNMFBDTEdYa3QxNGwzWHFTZnVQS2c4QWZfNG45NkFpN3ZRckpYZTE3TUt3TVNVMXJpY2xneFVyRkRNNzZLNnVVb2diRlRGc052Q1pUdVBKYjZvdVN6U3NBQWs5S1ZSUWFZZHNmRlZlYklubE1MQmdVUU80M3prQUhnQXV1eVVpQlZYRmh5d1haNC1TQ1hyYkJ4UWhiYnVtMUZKejBLWGJvcnhyazJzMDNHVTEw?oc=5", "date": "2026-12-18T09:55:04+00:00", "source": "www.marketscreener.com", "summary": "", "watch": []}, {"title": "Bosnia Commits to Financial Reforms for SEPA Access", "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNeXBCU1hwSWZPSWFWV0VOeWpvb2d1VUpIdHJzakI2RGpjOHNsdHctY2Y5WFVxWWhiYVRBYlE4Q05PYWtYSDNfOElfZGVjUG9EZUZNbGhMTmkwdHdmemxDYzd2c0UtRjdNa3hCOUQwSVFyVDlkbFVSX3lUTDBqQXdCZmZ5NDZQcXd1VHAzZmFR?oc=5", "date": "2026-12-18T08:02:21+00:00", "source": "https://streamlinefeed.co.ke/", "summary": "", "watch": []}, {"title": "Estate agents face further AML changes in 2027", "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNYXZ0T0NnLXE1bTY1T1BhYnFXNXNBdkY0V1RmVmgyYm4tYUVGRzJ1TWk5SjlfNWNkUWt5TnI4eE5WT1lNSWk5TkNpV25Sc2RaRTRyc1BheVZidjF3Mzlkek1WRVVmZnJheVRLXzBTUlJvMnhSYmhPNkdtc2FWWHpNTVo4NEJXUHBoU0dJXw?oc=5", "date": "2026-12-18T06:06:52+00:00", "source": "PropertyWire", "summary": "", "watch": []}, {"title": "Global money laundering watchdog flunks Mexico in key anti-crime categories", "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNYTVyVGNrTzlwQ2Mxek1LZVFnRmdlNGo4UDhXYVJpajZhM21sVEFWc09YdHRoOW1GQ1lfdFJXZlBiaktON1ZoaVZqTTBIZlAtVjRVZEk5bEFGcEwtN2N2MWpIaUhWa2JRNW81M1lrbmlEaXUtTndPR2Q0N0dIV1czN21YemRxTmRkZUhlWQ?oc=5", "date": "2026-12-18T01:08:00+00:00", "source": "Mexico News Daily", "summary": "", "watch": []}, {"title": "Financial Action Task Force Report to G20 Finance Ministers and Central Bank Governors", "link": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxOcnFPQk51UWwxdjF1OWp5dzc1cHlhMldlQjIwSWo3UHcxRklJbkRPenF5SW5LeVVUei1MU2JncWNQZkZRTEg2NEdIbmRrZTJLUURhTWw5NmtpLUdSNkYzS3FnNnJHaE5kRFdoWEJhaHlOV1hBODBrbkkyODBUUnhlSHZUUE5FRGNzSjl2ZnJuam1JdUVYcklYYWpOallja1hVdi1KUUtEN2NTSTVnZHFIOFlIdHVxaVRMU2hDOWpaY1ZrZmVmTXRfWkxHRXNwQ0ZtU3FVWmU5eDYyR2pySjZRUEJheEtSdGZIZm1tU2hlMA?oc=5", "date": "2026-12-18T00:07:14+00:00", "source": "Legal 500", "summary": "", "watch": []}, {"title": "FATF Concludes Mexico Assessment; SHCP Highlights Progress and Accepts Recommendations", "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5IVE44eTJrLU5wX2F5SldaVlpJcm9MV1QtaXprZElBNzRYdGdVUi12MWRXVU4xRFFUblFuSXhwYjRBR1F2QnVEU0tzSzg1UU5GTW0xanFYYU0yZ1hxWE9SeUt4X2VLQlBseWRwREtITVJ1MDlhVUE?oc=5", "date": "2026-12-17T22:05:00+00:00", "source": "BigGo Finance", "summary": "", "watch": []}, {"title": "FATF points to crypto as a weakness in Mexico’s defense", "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOdGhMMmw4dDNnVkFCWnZqTldZN1Q3WVl3anJjSG5yeFR2SEZ2T2xVVzZUeW1OZmZfblpOb2t5TVg3b09YYV9aSmozN0E5d3RhU25RellGU3h6Q1RndlpIWTQ0WmxNY0dMd0xhbklsVndic2x4TW40QlRTY05SSml3Z1JvNlp3UFpITlRQNFdNcw?oc=5", "date": "2026-12-17T21:58:27+00:00", "source": "portalcripto.com.br", "summary": "", "watch": []}, {"title": "AG Attends CFATF Plenary In Turks & Caicos", "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5CYnRaSk9hQ3M2RnNYZ3BKbXhaZktaeGhwSG8wRzFIeHhVZFNIZjRuM3pVb1VVLUNpVHZJekNaNUYySmdKQnBIV0lTX18xaF9OR2lIOFRIYXg0aUdlbklOb2RSQ1BGLUVPelJMU3RCdFBjQ29QVUE?oc=5", "date": "2026-12-17T21:33:36+00:00", "source": "Bernews", "summary": "", "watch": ["CFATF"]}, {"title": "Financial Action Task Force Consults On Draft Risk-Based Approach Guidance For The Securities Sector", "link": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxOVm1McU1SLWFXZkFvU2REc21NNFNJRFpnbERhNldzM2pqZEltRW02aTBDS01HVWZub3ZXMFljd1k4eW5lSWROMERpRWs2dU9QTXFkc2RLZy1PNGI2M04ydUJ2c3pjdW5HcS03cTNLV2E0MnF3d0xlSFdWNW5yWkJ0N2pRMExOc1ZNRzJWdkxGR1M1aVUzei00c0xScmMyM0ZndDktdXFfcVVFQ0F0WWF5R1BCODJ6dUhMc1BQM1JtRllyR05VZVJFci1yZEZrUHZzRm5veFlKYkJ1eGc1bi1IeUlFYmFDbUREbmFOanBobkdEeXVlcUFtRFJ3SHpYcS1xdHgtSGFyZXU?oc=5", "date": "2026-12-17T19:45:04+00:00", "source": "Legal 500", "summary": "", "watch": []}, {"title": "Is Mexico on the FATF Grey List? What the Dec 17 Report Says", "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPdDV1NEJzMEVaUGtEQnhScWtlamt1c0dSTklreW1mWC14ODFTVTN1YmtwS2wzRFU1dFRpTXRyVEpuZUhkUnRFQk9iTlgwQkxCOWN1TFB0SU54SG1XZjFjTGFtZ0EtTEYxakM2T05zTGwteFlDTGl2b0xaTmFtZnJTQkdoV04xN0VYeHEta1g3WGM3am8?oc=5", "date": "2026-12-17T18:32:34+00:00", "source": "OneSafe", "summary": "", "watch": ["grey list"]}], "error": null}, {"name": "Grey list and blacklist coverage", "url": "https://news.google.com/rss/search?q=FATF+(%22grey+list%22+OR+%22gray+list%22+OR+blacklist+OR+%22increased+monitoring%22)+when:30d&hl=en-US&gl=US&ceid=US:en", "items": [{"title": "Mexico passes FATF anti-money laundering evaluation", "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQT3lQQXRsbC1VMVQzRTVaSDhXMTQ1elNTNk9SQUhFalY5T1dXc0cxVlJBY3psMWEwc0lyd2FrQi1kaE1aV0FXOThMOXdtZE56VThMMWJuYmxKWHlqb1pTM0J5amkza2pQUjFzakp2UDRQWUU2ck9oYUxDYzcwblJScTl6azJFekdOSDhBak50TzFqQ2RSZDdCcmF0bGF5U3pKa2VFek5IMGJLNlhyR0VJWA?oc=5", "date": "2026-12-17T17:48:16+00:00", "source": "Heraldo USA", "summary": "", "watch": []}, {"title": "NFIU trains banks, crypto firms ahead of 2027 FATF evaluation", "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQMVl2bG9sczk1ci1MV0VqbzU1cE5SWmdQZUVTQWVoUGR2VjZkVk9oaVVLTnlKcHRvWERBc2ZTYVd6MkZ3enpEVlUyRDlPZ0FKZ3VMVTlXWHNJd3l3ZllUYk43NGpKbUptc3psRjMtSzY0VnRTQmlLTjR0OUtORE9HalJVell0dlZDbUE?oc=5", "date": "2026-12-17T17:25:13+00:00", "source": "Blueprint Newspapers", "summary": "", "watch": []}, {"title": "NFIU Trains Financial Institutions For Nigeria’s 2027 FATF Assessment -", "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQNGhTNkFGdTE0aEgycE1zNUxPQno5ZkRmT191Sm0xbkpsbHEwbURNN2lnMmVuelhvYmhOamRyWlZyUU9fVHpEaWVuSjljVmZJM2h3YW1Sc0NyRVRoQnEtb2pjdG1pZDlSZ3QwbFNYZGVsbmN3MjJZMExWYXY0cjNkcFRyZE1nVTFsdmctN01xRTkyZGN5OFRB?oc=5", "date": "2026-12-17T17:04:00+00:00", "source": "TVC News", "summary": "", "watch": []}, {"title": "FG Vows To Sustain Anti-Money Laundering Reforms After FATF Grey List Exit", "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxNcnRoSHdPZkdNR0ZEdTV1QkRrb0dkd2N6SW1NR2VMUzdxNkFzVjJNN3VKcGF6ZmxZYVNjUlppQVRYclZTcExiYm9sSWZNZ0F2dWI1NjRmWW9OcG1fWVllMEZ3LW92MEZJa05kZE9hN2dOVm13VjR3UGw3SnFzdTJtV1pXQVR5bWVjTVhsMXNoTU03ZWpnTjJzQ2hjNThfUQ?oc=5", "date": "2026-12-17T17:03:37+00:00", "source": "LEADERSHIP Newspapers", "summary": "", "watch": ["grey list"]}, {"title": "FATF urges Mexico to strengthen money-laundering fight", "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPZ1BCdzhvTjdnbVV3NVB0Y3pBdHBzYllISFdFaGR2NDVPVG5DOVBndXk5eDFlR1luQ0V6TXZybTN3NVkxMEsxLUFRQVV4YmI2Nk5qbHhDTThpSjFZSHFyOE9oS3RydUs4M0d6b3pXMjBWNkNOM1hRa2NtckdoV2drME14d1pVUEFW?oc=5", "date": "2026-12-17T10:59:13+00:00", "source": "Antigua News", "summary": "", "watch": []}, {"title": "Bosnia and Herzegovina’s path toward SEPA membership and removal from FATF grey list: Institutions commit to action on reforms", "link": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxOc3JNUTZjcXgtc1ZaZ09tbmZrQWQ5TE5DVnkxUHd2bFQ3OUFFSG9nV2dpYWxTUDBZV0NkUkpPSU1zUGJlS2lpeElRc3hzWGFkQUhvTFdMaHV4Z3BhZ1V6ZHJJNWlTU1NZclVRaXA4Z0RJLUFiOGhHZ1JJa0NLSFAxOEpvamh6Z2JsMUtqT0JjV3AzMzd5Y0hmZWloTVE2VWpEalBRT0ozVU1udUNfMGVxTVFHSzlveGxxTWZIM24wZ2hhTDFVQlVXenVnT2hCRk15SThQM1RaX3ZhWWMtNjlnRVhFV3dJYUpxdW1jcU1naExXRlBaSlE?oc=5", "date": "2026-12-16T16:43:59+00:00", "source": "EEAS", "summary": "", "watch": ["grey list"]}, {"title": "Nigeria’s FATF gains at risk without stronger financial crime controls, SEC warns", "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNZlhyM2ZkLW4tQ2IzelE0dkNudHgtMDk4bDJjYlR6ZzNSUDZNZzBNOC1mX1JmYjlyUy03YXpXV0xFWVlIMFFDMUppSDVnOTBXMWZvQnhtdEJPWjVXbWtpbGRhZlRMT0hSU0FraHRVcWJoRFREbmItYk5JMlMxcV9hQU5QOXdIVFhpbkVsaVh0elJQelJzMWlCWjRvcndTUTBQMFExeW9hZ2NBbU9yakZsMUc4YW4wWlp3N3c?oc=5", "date": "2026-12-16T13:23:51+00:00", "source": "Business News Nigeria", "summary": "", "watch": []}, {"title": "Protecting Nigeria’s grey-list exit continuing national obligation – NFIU boss", "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxNR2pVRjJpZGstNzBJSjlhZGFDc2NVTVhyN0FRVzZYQU00aHNVb2RFUi12ZGszaHQ3MTdSbVFGbUllNFduazZKdjVDU0JLTENzQ0M2MmNHMGpmSUxDLVN6ZGIwTmVyQWZuMkpLRmdidjBfVTJJemloX0stT2tPMjFpQzBzdmpzeVlCRDBXRmcwZTJvS3B3YTNLWVd3MmFHQQ?oc=5", "date": "2026-12-16T02:40:14+00:00", "source": "Blueprint Newspapers", "summary": "", "watch": []}, {"title": "Nigeria Moves to Safeguard Grey-List Exit for 2027 FATF", "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQcG1oVVd1aFFIaVBZSUtrWGtPYUlqdGZQRGpiakpWX1RLYk1tbloyUjFEUWtiZ0hNTEdMcVhXWHBLcGpHbHJKUzFYSXFOaWpLV0Z2T21naVRXdy1LTlFMR000bHZVNDA4Y0JndzFOaUZNZWc4eDNqTGZJaDRYTjhkMg?oc=5", "date": "2026-12-15T15:35:11+00:00", "source": "Voice of Nigeria", "summary": "", "watch": []}, {"title": "How Nigeria is preparing to sustain its FATF grey-list exit ahead of 2027 assessment – NFIU", "link": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxQekhYQlZROExwQ0otbG04aG1HN180enNHSDZNUWhxeDBTcF9pTjJqWnpYMV9FVFhqcWNfLWxjTnN2bVZvMUMzV0djd1A4V0lQSmhvZHlZSzdabFZKQ1N1S1BFbnIzcXV1em1zM2NVVEtBM2hteUJJVmlTSG85Z2RYNm5PcGRXendXbmRwNmp1SzZ0cUY0UzVuRHVRT1hRMlF6aWdSOUtnbXowY3pBTzZkZUxnd2JELTlCbkpBNlBXdTZUb0FCRVBncm10bVk3SnAyMGIwRTNKQUp4WGNKTHlR?oc=5", "date": "2026-12-15T10:38:35+00:00", "source": "Premium Times Nigeria", "summary": "", "watch": []}], "error": null}]}, {"id": "sanctions", "title": "Sanctions", "feeds": [{"name": "UK OFSI (applies in TCI)", "url": "https://www.gov.uk/search/news-and-communications.atom?organisations%5B%5D=office-of-financial-sanctions-implementation", "items": [], "error": null}, {"name": "UK sanctions list updates", "url": "https://www.gov.uk/search/all.atom?keywords=sanctions+list&organisations%5B%5D=foreign-commonwealth-development-office&order=updated-newest", "items": [{"title": "Switzerland travel advice", "link": "https://www.gov.uk/foreign-travel-advice/switzerland", "date": "2026-12-18T15:20:48+00:00", "source": "", "summary": "FCDO travel advice for Switzerland. Includes safety and security, insurance, entry requirements and legal differences.", "watch": []}, {"title": "France travel advice", "link": "https://www.gov.uk/foreign-travel-advice/france", "date": "2026-12-18T12:13:57+00:00", "source": "", "summary": "FCDO travel advice for France. Includes safety and security, insurance, entry requirements and legal differences.", "watch": []}, {"title": "List of Charitable Organisations and Counsellors in Lebanon", "link": "https://www.gov.uk/government/publications/shelters-for-women-in-lebanon", "date": "2026-12-18T09:32:04+00:00", "source": "", "summary": "A list of charitable organisations and counsellors in Lebanon who offer support for vulnerable people.", "watch": []}, {"title": "Lebanon: medical facilities", "link": "https://www.gov.uk/government/publications/lebanon-doctors", "date": "2026-12-18T09:28:16+00:00", "source": "", "summary": "List of medical facilities for British nationals in Lebanon.", "watch": []}, {"title": "Lebanon: funeral directors", "link": "https://www.gov.uk/government/publications/lebanon-funeral-directors", "date": "2026-12-18T08:26:19+00:00", "source": "", "summary": "List of English-speaking funeral directors for British nationals abroad in Lebanon.", "watch": []}, {"title": "When someone dies in Lebanon", "link": "https://www.gov.uk/government/publications/lebanon-bereavement-support", "date": "2026-12-18T08:21:12+00:00", "source": "", "summary": "Information to help the friends and family of British nationals who have died in Lebanon.", "watch": []}, {"title": "Kyrgyzstan: information for victims of rape and sexual assault", "link": "https://www.gov.uk/guidance/kyrgyzstan-information-for-victims-of-rape-and-sexual-assault", "date": "2026-12-17T18:07:44+00:00", "source": "", "summary": "Information to help British nationals make informed decisions following a rape or other form of sexual assault abroad.", "watch": []}, {"title": "Special Envoy speech on the UK Freedom of Religion or Belief (FoRB) Strategy progress report, December 2026", "link": "https://www.gov.uk/government/speeches/special-envoy-speech-on-the-uk-freedom-of-religion-or-belief-forb-strategy-progress-report-december-2026", "date": "2026-12-17T17:36:44+00:00", "source": "", "summary": "The UK's Special Envoy for Freedom of Religion or Belief, David Smith MP, provided an update on the government's FoRB strategy", "watch": []}, {"title": "Japan travel advice", "link": "https://www.gov.uk/foreign-travel-advice/japan", "date": "2026-12-17T16:49:38+00:00", "source": "", "summary": "FCDO travel advice for Japan. Includes safety and security, insurance, entry requirements and legal differences.", "watch": []}, {"title": "Paraguay travel advice", "link": "https://www.gov.uk/foreign-travel-advice/paraguay", "date": "2026-12-17T16:07:34+00:00", "source": "", "summary": "FCDO travel advice for Paraguay. Includes safety and security, insurance, entry requirements and legal differences.", "watch": []}], "error": null}, {"name": "OFAC recent actions", "url": "https://news.google.com/rss/search?q=OFAC+(sanctions+OR+designates+OR+%22general+license%22)+when:7d&hl=en-US&gl=US&ceid=US:en", "items": [{"title": "US Sanctions Several Bahamian Nationals and Companies", "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQZTNmdmR0NzdCanpaZHJRVVZhRURVWmdPbkhYeGxneXd1YmVPemhkdm50V2duYmJkQmxOakh2SDg2blFTb3Z6bndxOHVPbDhnZUVCVDlZSDF2UkQ3NEZZRC1NRkZzWGhIZWRha0VxRzMxd3cyc3pjazd1ZDFQa0l0TVdXMFQyVWxwY2ZPNC1PWFRHb3BnX24zWWx2Rm5rWTA?oc=5", "date": "2026-12-18T16:01:39+00:00", "source": "Caribbean Today", "summary": "", "watch": []}, {"title": "U.S.-Sanctioned Funeral Home Leases Property From Canadian Senator's Family", "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPVGszc2VpM3g1VWJUamdsWG5lRkZQVkZZRUZ1d21RYUsyUTVXUjc2QzBRMENLS2ZHTzJvWGFBUVA4YXFvQzJUdXVlM3dMOFJscnlsSU5pSk9BVXFSZ3lSUV9JVWZoSHA1QmhkTE9XX2xOVmtrekFpZTFuc1VLRFZYQW44bGd4eG92eS1UZEQ1ZzVHSVhIYzJtWkRpQ3VWOGk1V0R4akY4RmlJdw?oc=5", "date": "2026-12-18T15:19:00+00:00", "source": "streamlinefeed.co.ke", "summary": "", "watch": []}, {"title": "Hungarian Police Probe Public Spending on Rogan Sanctions Defense", "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPZnZRS0ZBUXF4cmRlc3FHSjJ1dHRlcmxHWnFLa3YxWlV2MmxGX2Vxd2pXcXpFRTA2bnlKS2xIOGpPMll6WHp5MXU1ZGNWSEh4ZEZ1S0NUU2xxV0lySURRN0JsZTdkMFFYOFktOGJiMy0zWVUwT2pnWUNMekJYeGI2MTlzZERqWXFHNHNTb1dsYlRxWDFLY195ZFROeUJYVk9W?oc=5", "date": "2026-12-18T15:17:00+00:00", "source": "streamlinefeed.co.ke", "summary": "", "watch": []}, {"title": "Washington Removes Daniella Cabello From Its Sanctions List While Keeping Her Father and Maduro Sanctioned", "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNekc3Y0NydW83TlB5d2ZpSUp2SGxtZWtQeGNrZENRRl8wcl9RZUJQamZQbnJyYXhMLS1uSGtWanNvSGtXMFRWSXRuUHZaVWZkZG1MdUFzMGV1S1hCclFOeGpqNHg2eGdQa3hPQ0lUcTNNMEczeEtOd3ZYZ3d4bE0yb2k5QmloN0MxQXlkUVlQeGNRbzFzcG5HRjVQOU9vNm1iV3VHSXVYQUxHZXBZSzA0YnFNLTJEZDBBNENzUg?oc=5", "date": "2026-12-18T14:47:33+00:00", "source": "Latin Times", "summary": "", "watch": []}, {"title": "U.S. Treasury Removes Venezuelan Tourism Minister Daniella Cabello From Sanctions List: 7 outlets compared", "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNSnQxRWxkbU5mNGpib2k5SWFxVXZDQWZEUlRJaDd0QU5LT0pDNHpsa01EM3FsTVpjVnBrNjQ1NFI0dklicmJWcVljQUVOSzYwNmdrdEFWYXVFUVNyQ1JDY2pDc1pwOVFNUjZZZ2k4VjFJX0lFMDM0dG95dnZRUlc4REtBaG1FOW9faTkzZ0M5QVVkMDc3MzRqanYyVWhNVWZBWnFNdE0tc1pjSGI3M0ZJVzFMRWh5Mm9ZU21YWGpTYkUwOW1ZcThCeHp3bmxnZw?oc=5", "date": "2026-12-18T10:21:54+00:00", "source": "NewsCord", "summary": "", "watch": []}, {"title": "D’Viajeros for US Travelers to Cuba: Forms, Visas and Rules", "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxON1VrNVdBc0FUZ1BMYXFpX2RBN2FaSzFLSGxXQl82LW5feE9VQzZNQjJ3WVVncVlvNkZ6RnMyV3Nybk0wcloxS2N1emxWSFk5MTVZb3ZUWGhjUHctVmRFQ3JibEFJTHp5WUdRcWt1OFdsZlNlVGd3Um9Fd0lkSmRKem5Rc1VBamZBNTk4WU1B?oc=5", "date": "2026-12-18T03:55:20+00:00", "source": "https://www.thetraveler.org/", "summary": "", "watch": []}, {"title": "OFAC Updates Russia Sanctions Licenses for Sakhalin-2", "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQcmMwZi01dTczanN3UXBUUGxjVlU2aW1VVXE0eDZfcFl1VG5TakdFQzU1QzFlb2JBOTVHS0RtQTFORFRjblIyRGJVTkEwdmtpTlFxcEVzZVN0ZTQ4MGVoUDhGaXdQX2ljQjhtajlweEJUSnJHaWdxWWdzV0o3d0plRmU5LVExYUJIMjV4NGFUSG96aUtycWY1OTNfYVhxdjFfa3pvWUNRUUY4QTJqelNSR2NDUkRnV1lITW9XQk9B?oc=5", "date": "2026-12-17T23:26:47+00:00", "source": "Eurasia Business News", "summary": "", "watch": []}, {"title": "The U.S. lifts financial sanctions against Daniella Cabello, daughter of Diosdado Cabello", "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNODdIUVlOMkZ2a1RhWERQU285NkJMaG5tSGZBcmI3b1VSQzlJNXJQZnYxRDRWUzNKMEJoZ09LLWpQREVlUFFZM3NOenlkNS1sWG9veV9QTmtCSnZuc1V2ajBnWWRMYktqMDJqelM3eXl1Y0Y1SmpEXzRYdGtXUEw0cFlCbm9pa0ZNOVA5ZzZTMkRVVGM3d2lpdkpWQUZrczRBaWFpNThROU1QeXNFM1AwYWtKSmJSVjA5VDRqRXNidTU?oc=5", "date": "2026-12-17T21:33:38+00:00", "source": "CiberCuba", "summary": "", "watch": []}, {"title": "OFAC Authorizes Talks on U.S. Investment Deal That Could Revive Mining Projects in Cuba", "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQM2hMVnFJWkxvOVpKMjd3N0pkU05tMXpEdGN6dGVFLWhSTXAtOGJUZ29yMHdWUmJKdG9NLVJ6Uko3eFB4VUk4cW13TGZlWk5LLUJLbExzYkdENXF6VllwQVlnVkgwRHZTZGpsU2NZVl9QUFpROTN5Y0k0WXlYcGJ5azJwTVlsdXpMc2hrX01paExubDRoWDZTYkhjMEM5MVZhUF9MNkluc0t6UVRyUGFzejVOYVoxWUZyT3B0SFROdw?oc=5", "date": "2026-12-17T19:52:29+00:00", "source": "OnCubaNews", "summary": "", "watch": []}, {"title": "U.S. Sanctions Bahamas Drug Network Accused of Using Commercial Ships to Move Cocaine", "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNZTJiX1lGZV9zQTcxRU1iWnBmMWY3U0F6U2VueTlXNk1NaWtNZkxMVGdrV0ZyRzFmREs5U0RPMXpPNUJMMnlCYm80YWREdjlmaTRzU2IwdUJDNmt2WTVROWZuV2NKTUFxNUxIZEFUT20wdjdScmNIRG1nU2tpYjZRMUttQkJxQ1lKbW50YTJPT09iZFBrLVJnYlhoR1puSFhsUldmM21rVDJvQQ?oc=5", "date": "2026-12-17T18:50:22+00:00", "source": "gCaptain", "summary": "", "watch": ["Bahamas"]}, {"title": "OFAC Expands Prince Group Sanctions To Global Corporate Network", "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNRTZQaFNxUTFHZE9fT1piWGV0bDgwbUxnSmpNcHdQR2o5a2F6VThhTXlQalZzLVNoZlQ4aERHeDRhcDJTZmdYWVhKcWZRREtlamZQZ0thNXYyZUhoeE9vMU5MQ1RBcEhnbjZrOWZCV2dISTdmdWk2YXNLUVctOTNrVFRERFNDazlaSHVpYmtqU3ZBLXg2TVpfNjJNM3hnVjlhMm1UNWRUdHJvb0kxMGhYQ2lGUEdDZjB0OG9KcnFlelFLMndKQVlfSmJ6TlZGQlFSV3JpQ3o0UQ?oc=5", "date": "2026-12-17T16:58:31+00:00", "source": "Legal 500", "summary": "", "watch": []}, {"title": "US Sanctions On Hong Kong Government Officials And Its Impact On The Insurance Market Under US Law", "link": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxORTFnVk1vOXNTa04wLTFhcXpMSDltQmg5eWRQYmxrZlRWSnctZjAwWU1kVzdPclhGWThUbjJTSTRnZDY5aUVsaTJmNE9GYnZzN3ZvZUJkSkw2VlpuVTIyRVRqM1hFZDBuTE9LUnhaaDNZSzNjZHV4VXZJYWZUVkNlWFNSU05kXy1sX2tSdnJxZUUxRWdKeEMyZnlQcTZkSHItLTVOSk93aWhQbFpMYTRoYW5FdE1UX3RaRVZWVDFqcUo1RUtLR1FMN3VZc1N0dGdjaTJxYmtDcFVtV1Z4bzdsdGNoWHAtU09PUUVDTUlCT0pxdw?oc=5", "date": "2026-12-17T15:34:20+00:00", "source": "Legal 500", "summary": "", "watch": []}], "error": null}, {"name": "UN Security Council sanctions", "url": "https://news.google.com/rss/search?q=%22Security+Council%22+sanctions+committee+when:14d&hl=en-US&gl=US&ceid=US:en", "items": [{"title": "UN Secretary-General Says International Community Treated North Korea More Leniently Than Iran on Nuclear Issues", "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNUVNMSFd1TVE4QW5PZWtpSmVKTWVXazZ0WVhOZUIwLTMyc2VzZGl3dnBIR2RnM0ZEWWVfRFdpUEMyM2lDWnRmLUhyVnNTdWtCZHI5SlBHRm0xekl5MGRSTTVjN0g5NnNIYi1CY3dad1JHM25wamtNcW5QQlIzdmJTUTd5dHc?oc=5", "date": "2026-12-18T16:01:13+00:00", "source": "조선일보", "summary": "", "watch": []}, {"title": "Afghanistan: UN fail to reach agreement to reimpose Taliban travel ban waiver", "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQV1dYdUdrRXFLZC1kWFRwN1p5V3hmaTBfYXEwSG5ocWxUbndDcTdrUF9wbndJMHFLNnh0UEVxdnlBWTdZUHVVeEoyYjhkbEJDTlhJejIyQTNWUWJtclRScTk2UmtxallRX3VQYWxYMUZtZ1I5QThiUElwLXVBWlBaRzcwUlBrQ215UUdDWGdabWx2TWVMRElmakQ1WWVTcTZtQXlyVHFfQjVvb28?oc=5", "date": "2026-12-18T07:14:57+00:00", "source": "EconoTimes", "summary": "", "watch": []}, {"title": "US pushes for sanctions against six commanders", "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9CUWlnMW5BRHFMazBZX2hYVFVIYy1GckdZeTBNejJrNDJvQlk1d3ZENnMzY2NJTUl1V1NONU9GWHNZbzJnalNyVFFaXzBaN0RpeDdJdmVHWWhNbVhQZ2fSAWNBVV95cUxNak9QMWFNczliM3I0c2d6dkktNUEwUVNLTUlheS1xQ3ctbE0tSXljWE96N21VSjZjS2JIVEEyMkhGbjdHMnh4bWJJcTJsMFVKTlY5MnF3TkQwb1RsbnJlaDROQjg?oc=5", "date": "2026-12-17T15:30:36+00:00", "source": "Eye Radio", "summary": "", "watch": []}, {"title": "India, Belgium Condemn Cross-Border Terrorism, Announce Joint Counterterrorism Mechanism", "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPUFZkaUI1cGhlajhqT1RZdnpvSXdHWWliVHFEUU5Dd2JlRTFBY0p0di1Ud0hDdnRieGM0Z21kcE1RWlVJZU53QTBGUi04T3U3ZU9BU0RmenpRSHZzUXFaUU1KM1RKaXA0Qnk0T1RRTkRnYl92NmV1SmVPMURuZjZ3NGkxV2xYT0FlcHRQR2xKZWpiUVoxN242NkZ6X0MtOVJndndvNTNLS0lZWWgyamN3SS10SVBBNTZ6VjVKeGN6Y9IBxAFBVV95cUxPeElRVzRRSllUS0RYdkI3WUg2RldoaG9RLUlpV2FSZkN0bEtnb0puaFZoaWdPZ1dianpLRnhQdnZCYWpmM3BVemFYUHFWRlhJZlYzMUtEbkw4TUdadjdsaVBQQ28xWDltRUFTaUpRSmdxV0NZUTdFVVFxUTdyNElDZXUtaWlYMU5MVUlxa2k1emxqZ1IxbjlJakJnQ1dqaUJJX1drYzJPWEJDa0VOaVNDcTI0OUpZWV9oOXhlUDQ3dmoxdHF1?oc=5", "date": "2026-12-17T09:37:04+00:00", "source": "Afternoon Voice", "summary": "", "watch": []}, {"title": "India, Belgium Elevate Ties to Strategic Partnership, Sign Pacts on Counter Terrorism and Mobility", "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNVElYUmQwRV9ZRVZDanhkeWtvRUgzUlFUTzdZODZJaXF3UWxtTlREOXZkTEhfNnNBZVFGMURwYmVzdWZGdTVpR180VEJJT2lkY20wYllOVGp5N0drVVMyemJfTDFZekhPZzRYS0NfcE5ZQWk0Z0VMeTRra0RaVVFqUFg3ZTBsRjlnS3NYVzg4MXdwNTlEaWpIeFRpQnViRGtIa2g4TllvVEVFVWF0ZDRZUXRpVUdFWk40WW0wcERJMEdTdw?oc=5", "date": "2026-12-17T04:57:02+00:00", "source": "Bold News", "summary": "", "watch": []}, {"title": "India-Belgium elevate ties to strategic partnership, sign 8 agreements", "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOOWZnVkpxSklGYzhvZ1VWN0wzR1ZNVjV5NTN6T3VlamtiVHl3LXg5eTZBVFpVYjU1TlB4YjN1ZkxpUzRoUGJySTBHOTRyWXlTX3huU2Zjd2VpV3piejJLaGpiMFFpYm40emlZcFhNaF84YXdnNmp3ZVhIRmFZTUZMV043Q2N3eGlMbnlSTlM0alVXUU1KY1JMcFNjOUdOVEY4c1BCWlBR?oc=5", "date": "2026-12-17T03:48:12+00:00", "source": "Connected to India", "summary": "", "watch": []}, {"title": "India, Belgium Elevate Relations to Strategic Partnership; Ink Pacts On Counter-Terrorism, Mobility", "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNcUp4S1FYLUd6UVFKWllUZ3N4enhoVGJnY0JBNnpNRGxoRElVV1ZoUnJxUEk5NmEtal9DM24zbkhoYjJxRUFaN01HN2JYLXp3NVZ1bHNETXRGcmdnWmlENThET2VUdURjay1BbUFpZmppbGhtckxKU2w3ZFBCQy1VOXZxQkN4TnZsUEN3MElQSFlsUlM5R3B4czZ1T3NVVmEzQ25ILUktMkJEazJJR0I3OUlUNVFrQ24wdHM4TW5UdXI3T2o1Y3dhb2FIQjBTSHlsUWM1MnJ0bw?oc=5", "date": "2026-12-17T02:53:32+00:00", "source": "Oneindia", "summary": "", "watch": []}, {"title": "India and Belgium condemn terrorism in all forms, including cross-border terrorism", "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNNmUxYklEOW5RY1BzbEd6dWxDSjB3NHp4OTc4YmxfbGRCa2VQdm9aVlBjbFU0OVdHQ0RQd3hrc2twbXp5Q25GZGVJWXUtLVVGOWhWaUgyU3ZkS3F1R00wZmFuT3drMXE0cy1MQUs2czV3dnVHMEE1cEo1eEF5Z3RHckdlTDAyd1lxVmVDZDhibE1UREVsQUxCV3VBTHFPZ291NVRrQkNqNGpvZmN4bGN2a0x0SlljNDltQmlHZQ?oc=5", "date": "2026-12-17T02:45:26+00:00", "source": "News On AIR", "summary": "", "watch": []}, {"title": "‘PM Modi-Bart De Wever meeting provides new impetus to India-Belgium relations’", "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQQ1NSOW5GTjZJOGpHeVhOZVhsWWNTazZSXzV5Z2JSQTYxQXB0VGFjQlYtdVdTZ1ZOWU80XzBNVHRKTkoyN3Zzd3hYdklackc4ZDhGc0diTXNsTkRHcENFa3JXOWN4aXB5MmR6SE9HbVp1ZVRaejZmSDN3WlE2VlluYlRoZjZjdVZBVjFteVdWUlRNLTBvaFZwNHduVnB5YVVNM3ZyQk5LWU9fNFVjM2Jkb0IzZ2tQMkXSAbcBQVVfeXFMUENTUjluRk42SThqR3lYTmVYbFljU2s2Ul81eWdiUkE2MUFwdFRhY0JWLXVXU2dWTllPNF8wTVR0Sk5KMjd2c3d4WHZJWnJHOGQ4RnNHYk1zbE5ER3BDRWtyVzljeGlweTJkekhPR21adWVUWno2Zkgzd1pRNlZZbmJUaGY2Y3VWQVYxbXlXVlJUTS0wb2hWcDR3blZweWFVTTN2ckJOS1lPXzRVYzNiZG9CM2drUDJF?oc=5", "date": "2026-12-16T21:12:52+00:00", "source": "Social News XYZ", "summary": "", "watch": []}, {"title": "PM Modi, Belgian PM hold talks to deepen bilateral ties; eight agreements signed", "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPWGlrQm8zaTF5YlA0NV8ydFkzcGpqaTQyb3FVZTVpRzdsckpHanIxTnBfWmJSNVY5VzNMTUZ1d0RES2Iyam05U1VfWjNCTlp2MGN0VEpUTmU4NE1Rc2VpN1p0RGNnaEl4eFhmSU1vWWRtLXJaMV9MQnJMZ1ZoVzBLSkJqYmhHOE9yWDJmX0NtYmstOEpjbmI5OERBbWpMUjVnandUTWp5cw?oc=5", "date": "2026-12-16T20:39:17+00:00", "source": "News On AIR", "summary": "", "watch": []}, {"title": "India, Belgium condemn Pahalgam terror attack, call for global action against terrorism", "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNdVM0cXhJMDlQQ3I0anpxdUlGdU8yd3lyeTkwYXdPU1JWN0E0Yzh4a2RSbC1XNWpJdWVjNFF6Q0hKY3dmRVlhRWRCSXZqaGhXVjc2aGl3bjRtNnhZWmdmc1NtLVlCVmktU0lkLThoZUd5NHF2WFRzVDZKS2lTdGF6RUZWUV8xX01CT3J3N0V3WGZtMFdKc2drNjNEdTNsdDFQbTJ1bmtQVS1PdE80NzlFYQ?oc=5", "date": "2026-12-16T20:34:17+00:00", "source": "News On AIR", "summary": "", "watch": []}, {"title": "India And Belgium Reaffirm Shared Determination To Combat Terrorism, Call For Reformed And Expanded UNSC", "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPZGVhaFRIRXU2bGQ1eExrOVVHWFdvZUU4N2Ezc1l3ajdIUEhDclBuZ25odWo5dkw0SmVyb0Vhai1HeWM1YU1mVjVtREtLbjhpZ01OMGxMamtOYXNCOGl5SlJMRHByMkV2djBIc005cjVONXVPTzBUVEtaMEZ4ZG1nZVdOWVF5LUwxLTZSQzJneGJ5dnJXeE40TW4xNVVpbGNaQ0RFbzlaV3hkX3VoSXEyU0xfZi0xR3VwYndtNF9ZQ3g5bnJjTW5vb1ZJQzhSSnUwdDdKMg?oc=5", "date": "2026-12-16T16:09:56+00:00", "source": "Ommcom News", "summary": "", "watch": []}], "error": null}]}, {"id": "aml", "title": "AML / CFT news", "feeds": [{"name": "Money laundering enforcement and fines", "url": "https://news.google.com/rss/search?q=%22money+laundering%22+(fine+OR+penalty+OR+enforcement+OR+charged)+when:7d&hl=en-US&gl=US&ceid=US:en", "items": [{"title": "Block Stock (XYZ) Falls After Company Hit with $1 Billion Fine for Money Laundering", "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQQW5wUTZPQ2FFQWpPR2VXdEZ1MHhMUDI1VFJURjY2ckhDSTVNMm1xUjBpaEdVSHlFQ3I2eks1WkdPNnN5UW5acjN2YzAwYTNoaTZ0d0kydmxyR1hYYUxEX0h3eVYxNTdYNjFzY0tzUUsyUFkxam9zRy1UbVBzeUpGdTZGZ25GbTd1RjNBdEVZSlRLdEl1QVZLX1p3V2l6dDl5R1pYV0tRTkdjUXNrdDNV?oc=5", "date": "2026-12-18T15:42:26+00:00", "source": "TipRanks", "summary": "", "watch": []}, {"title": "Block to pay $1B fine over Cash App anti-money laundering failures", "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOVW5hVGVTbHVRWWZ6R0paMnFGQndDLU00U04zLVBTaEpKVGZpVWRNNjdyNGZqVVRMejFhTnBlX0RzSVBhRnhZa1JUeV82RXg5MDI5Q1N6N1pyaXlHd0VlbnFVSjg2M1V2QjRQZExlQ0ZHUGNORmlPSWFXOWgwN3NfaUJSaXFWS1dZdDhMVHY0VlQ4MUk5a1BReHBuN3duNHlDVHFydWF3WUtWdHNyY1hIQURn?oc=5", "date": "2026-12-18T14:40:30+00:00", "source": "Yahoo Finance", "summary": "", "watch": []}, {"title": "Cash App's Parent Hit With Nearly $1 Billion Penalty After Criminal Compliance Failures", "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOQVAzbWl4a00zS2ZLekJXMC1PR294czFNQUl2QXI3cEllR3k1WEMxSHl0Zkx0d1BoRDZNYXUwbFo0QkxTMFN5LWtXWmRkaDFQTTJqWEF0YWdqYS1jdFQzMXh5dUc3Q1o0R05fT0tFMTEya1ZrUGVTNnoyQTFvSDc5TFBZdXFnWWNq?oc=5", "date": "2026-12-18T14:17:37+00:00", "source": "International Business Times UK", "summary": "", "watch": []}, {"title": "Jack Dorsey's Block Hit With $964M Penalty as DOJ Links Cash App to Human Trafficking and Money Laundering", "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQWnA2a2tINXFCOW9vdE53UTBVRDJtX3RRWi1nUnlTTHpRSHhrV3d0YVZmQmJEcEI1TmNtdGl5QVBmcDNfWmwwQmZBN3FndzY1U0FDRjFFcGg5dHlDNjc5NHhpQnVsNDZrajdBM1psbDk3YmoxZWVjc3J5M2E2LVR2WVhvRFV0b0E?oc=5", "date": "2026-12-18T13:51:16+00:00", "source": "International Business Times UK", "summary": "", "watch": []}, {"title": "Block agrees to pay $964 million to settle DOJ Cash App money laundering charges", "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE96Vkh2SjlYN3NVOXdoRGgxbDN3ZC1GU05hUjE2QkJWTnV2U0ljN2FZelVOb21fYU0xVURBZHVpSUlKSllOSWt5OHdiZTVQSFl2ajBDMF9kVGNrUWRfbEhsVUpNX2pvWjR1MmFiaTFyU24?oc=5", "date": "2026-12-18T12:28:12+00:00", "source": "Quartz", "summary": "", "watch": []}, {"title": "Block to pay $964m over anti-money laundering failings", "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPZ0k4M253NjVDVVVIbXR6T1cwZnpSRTBHOWIzNkk1eUkxWmZMS21VUmZNLVNsTUFiOG9kNURRRENKb2JsTV9URnJqbWkyOVM5SjdocUdqeEszM01BVmZ3RVMyTHFzd0ktNjE5cWxFUjhFYmlDc05fUXZDRnVjUlo4b1lB?oc=5", "date": "2026-12-18T11:18:30+00:00", "source": "ICLG", "summary": "", "watch": []}, {"title": "UAE busts international drug and money laundering ring, freezes Dh90m in assets", "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOc3ZYbjJGdVBxUENxMWdFU0tqdDVuazAxdmZjOUtySENnd0ZMRXhFWDREQkdUTldDaHBqY05YUHFJaFZVdWNPWU0wTEFtREx3eUJ2SXNicGotampPN3hzUkZIRkdHZ19vVEJKajMxbkJhUFZIZTVrY3dpZlRsWFJ5M1g2SHdFTU5EbXM3YzJVaVg3OXZzWEdEYVd3YnhHaTc5bzA2MTgtaXl6Qk5TSzVJeFdnaw?oc=5", "date": "2026-12-18T11:01:28+00:00", "source": "Daily Times", "summary": "", "watch": []}, {"title": "Block Agrees to $964 Million Penalty Over Anti-Money Laundering Failures", "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPODFVdGRzMDFEQ3VLN3RpcmZvSXlMMlNoUnlpckc4UFRLSF9TeHhvS2xFQWhsenBNbEhGa1k0elZnOTNuWVNOUjJFS0dETExOQ1hYeVZna3VvSDVaX19VRVdQckZZTkY4QV9vaDN4OTBjRkZPUnZ5RlBCSjc2eXRzZUxVblVaU2U3OERyRVpZSGZEYnJrQVQ5ZXgzV2FNX1hUYnZZWU93U1VUNl81cGk5T1Q0M0FKcTlFRllUX1ZYYVRtMW44dVM5Q3VLbEw?oc=5", "date": "2026-12-18T09:57:41+00:00", "source": "Benzinga", "summary": "", "watch": []}, {"title": "Block Money Laundering: Cash App's $964M Case Exposes AML Failures Now", "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNWUNvdWlmVjFtX0Vfd0Z3aFFINlY3NzRZdUNCVm9PMlRZREZhbkh0ODkwQTRMdjlDRWNEUnd4eVZMR0Fnb3JKekVDTDN3dm5oX0hOREJPTHNRcUItcFZ2d2hZUnNNbjFtVnBwa3VGNmQ1RHh0czE4OURwd0R4YlI3cFEySW8?oc=5", "date": "2026-12-18T08:30:00+00:00", "source": "CoinGabbar", "summary": "", "watch": []}, {"title": "National Drug Enforcement Authority dismantles international drug trafficking, money laundering network of 39 suspects", "link": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxPc3REVmw4dzE0X2F6WllkdjJEVUNlc2ttTHZqZzE5MGFSamxnajNoZHk1VHFSN29fQU1BUi1SeFZpMTJjQUlRNk9FTnE3WVRmWXVyR3I4Qk4xU0dhTXM1em5xdW1LQXNQSEt0Y241M2dPQmFzRVBwWEtmMi1oS1pXR0k5UktMREFDVVZwbkRnZUN1a19BcUlsNGp3ZjNYU2p5VGtWd01icXZSNTNwWFdQQnY1QmpuV2JrNEt1RkI1Z0RFeDh0eTNodlRXQm1zOWV2TGZyUGhQdE40R1QyeUd4cVhHZzJibXlrb2fSAYQCQVVfeXFMT3czd1FvR1pnc2hBWnlQTm0wOFVpNm5NWmJaRzFSb2dJTkxzWS1GWl8tQnJ5QXE2aXIxS1ExRVllTlRaWHdzS2N6dTNxQ3F3UjN3b1NLWDl2NWkxd2MxMXZNLU0zYThfN1o0TGQtcGk1UkJfMnNJbk5JUUxGR3QzOGl4UXBIVWlFWWZJZlVnNUxaZUZSS1RmZUFXQV9fMmF0NUpicGpIZmxlRHZ4MUphV0lIUXM4eG5qN2wxa2RWWHRpOEc2eFBCbElGSG1xX1Y2VlE3MmxWdmYtQ2xJMHdyTV84amV0bEwyV0toWXpKNmQtZHpIMm1Hc0YtUjVjMTBxUmsteEQ?oc=5", "date": "2026-12-18T08:27:00+00:00", "source": "Emirates 24|7", "summary": "", "watch": []}, {"title": "Ex-army chief, wife seek to quash 11 money laundering charges", "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOMHRXT2Y4QXBTTXVGLUNDZ244SlVwTy1WaDk2SmZlaFlZUFFGemFfNjRoMzBYSmxyUTEyYmdRMFpZWGxaRVkxMjZUVXZDdWRFMlpQeE5uUndoWjZ0cGFualNkY0FHSnBzNDAxS1JRV0NDNDcyQU5XNllYc1BSUHVFY3paRXlQenN6bWFaRll2S3lOTzNiWUJYUDVrbHIyTzNsVWU2VlZoTHhDUjI00gGyAUFVX3lxTE5uZzlrbV9ETldRMTlmT1RFX1ozQTYybHV2TW5YLS1SWjJ3VXFpcXdEOHZvTEUxNlZtbXVoWjJUa0g1TDBKSjBqSjFiV1dzQlVXekJYNVllUFBjMFdvWXhqQ1F1WHI4ZEFEQnJXUTA2UkQzc0w3bHdFbUJGZ0UzeUR4WmJmOVc0akp3UVBrNmJadzlQbjd0VU0yX2l2UXJxa2JiMHFOZlRlMjlZZm5WZlNRRHc?oc=5", "date": "2026-12-18T08:23:05+00:00", "source": "NST Online", "summary": "", "watch": []}], "error": null}, {"name": "FinCEN", "url": "https://news.google.com/rss/search?q=FinCEN+when:14d&hl=en-US&gl=US&ceid=US:en", "items": [{"title": "GENIUS Act Starts Jan 18 as Fed, FinCEN Rules Stay Pending", "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOaExYYXR4Z2hDb0FRQjBDcXVETzkxeWdLamdFZjE4NlMyQ2ctVmFURzRYN0JucmpqRUNtbGxNdXVQZ2VFM2kxczlyZElFWFA3aEpkbXlrSHNrRHFrSk5MNWJ3dGM5OG9EQjBaWkhCYXRoQmxCWFFzd2pLMktNMGo4bWp0TUFuVzVMR1lYY1dNdXhYRngzeDExV1NRSUdKdmdGZXhrd2FDZjBOVDNTYzNKc2JpWUFxZ3g3Q2hr?oc=5", "date": "2026-12-18T08:44:20+00:00", "source": "FinanceFeeds", "summary": "", "watch": []}, {"title": "FinCEN & Other Anti-Money Laundering Regulators Focus On Real-Estate Industry", "link": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxNU0VtUFJHWnhpR1d5d09aMFlUZ045RGFzUnNjNkFRSnlubWM5YnlUa2M0UjZXTWdoZElCNjdmbkhaQ1hGcUtYTFQwa3Y0aURnOC1rRlVWNFF3bkc3a0U4N20tVVlUWk5XWk9UbThNUEZwT2tlNW55UEZEMm1tczdWVFlsV1JOclRDai1oUTRKenNDaUh1bEs2MkFGVmxnNUZMLTNMaWN0WHZ4cUk2VTc5ZzRGTW5TbjhOYjFXQlhpSFRXU3o5c2FpVy1JSjNva1BHc3RyMXhaR3JGOTJNTTg2Y00xLXlPNnVhMlk5dTNTZw?oc=5", "date": "2026-12-17T16:36:10+00:00", "source": "Legal 500", "summary": "", "watch": []}, {"title": "FinCEN Resets Marijuana Banking Guidance- Know Your Customer, Not Just the Industry", "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQUzcwcmFqamZHTUx3ODlLZFBhRlJoZDhjRGRDSHFOQWNlbEtRRm9LQ2VzN18waEtQVWo5dUpvdldWbXR5dnU4eXhEM095SElxdnEta0lKa3NOYXNneFJ0NVNZdzd5TTdKSWc4TUFUT28wTlgtci1qYmxEV3VRZFk4eWhDODVJZklVZ3hKVzhDQndMU3laOERva1VJUDdhMWstazlMdGRBR2lDSFdMR2s40gG0AUFVX3lxTE44NF9PaDlpbktYVUkwenJsYXNQS2VGVXZnbktnODZMNmJmWFNJNUpMNnZBRXV4VlRqUU56bE8zNHdvMzVnUHR5V3JHZ2ZKOWZ1NFNZb3NMMWFuMFZtVHhMaUVnckJQcGQ0TFNldk9GdGE3c04ta21JQWV0a1hkNW5teWRJanFJVmEwbXV0VGg4aGVqVVJaZU41QkZSdGRuZTZMb1FVMmQyTElpMHFZS09MNVB1Nw?oc=5", "date": "2026-12-17T15:15:32+00:00", "source": "The National Law Review", "summary": "", "watch": []}, {"title": "FinCEN Specifies When And How Reporting Companies May Use FinCEN Identifiers", "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxPbVQ5bFI0Vnl6Mms4WVRieUgxOW9oOE50NzFqX0E1bjc5bWtoYmNiTktWdVhDVnMwYWZ5Z0QxUWZfckVXWEgtekdtQ3FvWjBsNVBxakJWVmlURWFnOXFjOU1UdW92RU9FUUc5ZjJNdmNHbnBQVTZXbzhXNmVuVlpTLTIwVVY5WGducnBvb1dNT050eVVMT0QxT1VUX1VneWxHTnFMQ3JDTDlSSWtua29UQXNndGNWNTlwOEttLVBTc1F6VXl1c2MwY3gzN3p4TDNHeV93Uk5zLVZzWFp5bm94R2hB?oc=5", "date": "2026-12-17T00:51:05+00:00", "source": "Legal 500", "summary": "", "watch": []}, {"title": "FinCEN Final Rule On Foreign Bank Requires Covered Financial Institutions To Take \"Special Measures\"", "link": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxPbTJZZTB6M2RoWFo4TldLNGpSYWZlZ0h0MEktWTZPYkMwTTc2QWJ0YlpCejFObVZaSGE4cXB1ZWgwbVNMdk9zd25tR3JBbXpZRkU0VnViUkd0YzMzMnZDaWVXeW9qZXVsVlVjSFdNeXFveS1JQlRoZ2VyNTBlQkxremd1Q3MzM2xzQUVjbXJwQnM3SVpxVUZjRHlENHFSTGpHZC1zc09MNTFsU0c2ZW9XN3NoNl8xR2gwZHBEZlpnOHpnTFFDNVhSaFpWYWhJQTNzTVFGazN0R1RNcWZlc0sxcjE5WHdTdWdzT0U0NU1xeGpLOVpoTmVSTXpFMy1hR1E?oc=5", "date": "2026-12-16T19:21:18+00:00", "source": "Legal 500", "summary": "", "watch": []}, {"title": "FinCEN Releases Two Rulings Classifying A Bitcoin Payment System And Virtual Currency Trading Platform As MSBs", "link": "https://news.google.com/rss/articles/CBMijwJBVV95cUxNVWVlVTBxdDFGbzRpVDBDY0FyclNEOU1qTFJRWFlCbkFGQjNFa0g1TzFzRWZUeHM2QU45MTZQVWJvU0h4M1dublYteFA5Z3lZekJONEZNeDltQzBzVi1jX2I0SnhOTDhtV2hwVW0yZDBNNXNid3lkOHpiMGlfQ0dSWXNzanl6eFZoTldnNFJXRVBzeElrcVFVU090WDNxWi02bmNNS0F2QUptQmdiT1BZMWZlUTU4dkpuVVFqWTVHMWlNemF5aFh2MksyQWZIbXhQWEVVQWphbXVORDNEWkJtYkpUaTJVY0ZCdU9zbmRGOXE4cXJqaFdsR3E1R0NINWlMZnNURFRPdVVsZERqazJj?oc=5", "date": "2026-12-16T17:10:43+00:00", "source": "Legal 500", "summary": "", "watch": []}, {"title": "From FinCEN Meetings to AI Monitoring: How Bankaool Is Building Its Compliance Infrastructure", "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNdVFlR3VwV3YybXZGSk1mODMtQlg0Qm8wb2RXeG1ubHFVRVlza2JhenNoUjZyc2h1OWR2eklQRzhOdUQ2amdBdU5USHhRZVo3eG03Q1BLYmlpWVMzT19YLWNnSlpTS2RaMWFkLXBLUG8tNVNxS3lfYTB6VTZ0NjZCNkJBU2s2Sld1cmRsN2Yxa1dDRlpFQzdxU2FsQ3htQzVTa21tUktJZ2pLeHVaMEhfM241UlZraW5SOXc?oc=5", "date": "2026-12-16T16:32:41+00:00", "source": "inkl", "summary": "", "watch": []}, {"title": "FDIC Confirms It Follows FinCEN Guidance on Marijuana Banking Following Federal Policy Changes", "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPRTVJeWtGamFSMWpmV0FtcUtvVWZhSFlrc2ROX0QwY3hoaWFock5hUGVxRnA0TXViM0FJYlNqT2NJYTF4Q1d1MU5PNm9ITHlMdTNpczJsYW1VRW9uWWM0ZG9ILXhyVkFMTWh5UnE0YU1WUElFcGhiVlJNNzc5UDFITWl0c2tVOG1RVmwxU21qZzFMa0RwZnZKNUN5bmR5TmUyaUg2dTNTYm1vZHJROUg0MVZHMlBMSVdjU0dlbzZCa1BZakdSVGtIdzJQR0ZnRXc?oc=5", "date": "2026-12-16T14:53:18+00:00", "source": "The Marijuana Herald", "summary": "", "watch": []}, {"title": "How large US banks should judge AI AML platforms", "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPOG15eTZLT2pOQjJtRmE4b2w0cWJCbEJCeGY3U2s1TXJwM0NvMk51OXlCYnVpdkczdUlQTDVYNFdyTUZFTFVja3ViSFIzdzdZSVkwMGNGSGdXUThlWjBXNU1SMGlnRW9UaHZaRDlFOVlHcGJiS2p3Y1hOZ2hENkpjaS1rNFdtS0pnZGlr?oc=5", "date": "2026-12-16T14:10:04+00:00", "source": "FinTech Global", "summary": "", "watch": []}, {"title": "FinCEN Notice Launches Regulatory Process Requiring Covered Domestic And Foreign Companies To Report Beneficial Ownership To U.S. Government", "link": "https://news.google.com/rss/articles/CBMiuwJBVV95cUxQWXJkVkxhV0RyWExQdGpUOHBUc2FfVzRCT1JCODVHTVRrNEc4M0g2LW51c2RvNEVBWU55SDFEUjlPQTREc005SV9vc1RXakFieTRBNlZ3YzVkQ3V0eFZ4ZHV0X0lBeEZIYmQwYlJQOXZyVURDNWg4bVoydEJ0RGp1STFCX3BOdzA4WExlYkF3cVE3Ri1jT1l0N3lVNnlDbDJFTk40dEFCYU9XRlZzaWtySnVLeWFiUkU5czF0aXZjdldXODU1WFBUVk03dEFKZ2M0OVp5MUpfTjYydDBIS21rSlBncnRabDl0N0pZNU8wQ052UzRBSjBFalNuMzNBOFA5NFBnZ2RoM0J2ZUUxQ3VkUzJLWmY5RDA2UW93UkNUbmNuUllPeWZicENLUDZwS1JfTVZXNDkxd3JWcmM?oc=5", "date": "2026-12-16T09:54:23+00:00", "source": "Legal 500", "summary": "", "watch": ["beneficial owner"]}, {"title": "FinCEN Seeks To Expand Scope Of Information Collection And Recordkeeping Requirements For Money Transmitters And Other Financial Institutions", "link": "https://news.google.com/rss/articles/CBMiuAJBVV95cUxQdmFFVFdIOHBnSi1iTzNVSVIxd2dvZUFMVnlxR09tak5GdlBJUUFkN2VOYlBnMUNfUkg4UWtNZi1qeHJDbnpuZTlKYjZjUlNKZW93Wm1jTm5VRTE3YkpubG0wQ3I0YUlMRjJZMzVVaERqRVpFQnNwMXFJUWx0NkZrWDdqbHVoYUphNk82VWtzNzdya0lKUGxIQnVrM2VHa2tlRGNPZVJDZXdVZHJiLTdfZm1CTEZpTTRGUmgwOFZxUDk5bXNMQkF2V2VHZjVMZzB6YWNETC1Id1ladTdJMzEwTWxpUWJxMXVKMFB0Y3JHWXlHMGEzUHRTNS1rMmo2NjF3VGJQTzdnSkFuLXhQazl4T3hNRk1UYnNHZEp6dHhORzlGTXNYWloxS3lKclg3UW9YR21UQU5KanE?oc=5", "date": "2026-12-16T00:58:40+00:00", "source": "Legal 500", "summary": "", "watch": []}, {"title": "FinCEN Proposes Anti-Money Laundering Rules For Registered Advisers", "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQc0VJYlk2amZjUlNzV1FvNVJLNkdhVTRWYkNnQ3FFUjB5UTRrcE42Vl85TTQ5bklYVllibU03SWItel9vbF9mR2NRZUhrTTVIajNBTGRidXBoeGF6NHlzMUFMdTJvNWgtcks1dHpNdzJ0U1FLYVVqNVR3cnJ2UVRybWZ5dVhhQ1dxMVlEcjVBemExUEFQaGxoYTlqX0RsWkpMNW5mU0NjaW5ZczhTdTNITXNDNzU2MEtEbllNQWMydnd0R1RnbDRlTk9KT0pxaHE1Vm9ETEN3?oc=5", "date": "2026-12-16T00:55:30+00:00", "source": "Legal 500", "summary": "", "watch": []}], "error": null}, {"name": "UK FCA financial crime", "url": "https://news.google.com/rss/search?q=FCA+(%22financial+crime%22+OR+%22anti-money+laundering%22)+when:14d&hl=en-US&gl=US&ceid=US:en", "items": [{"title": "ETH to GBP: Ether Near £1,110 After SEC DeFi View", "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE0xTVJfTHYwd0MwYXhHTVZSQ1dUU2U4anFaOFZ0dkctWXVudWpXbUZhc0xmaGQzaEJMTk1JMjJxckItNkVMb0RxS1hUekdLYkdPaUxHYUp4cUJFT0VlUlZuZWh5bmtIdmE3OEZqWENqbXRVT0tndFE?oc=5", "date": "2026-12-18T15:30:43+00:00", "source": "IG", "summary": "", "watch": []}, {"title": "Regtech News – AML, KYB & Compliance Technology", "link": "https://news.google.com/rss/articles/CBMiP0FVX3lxTFAzblZZTFJEQ0IzWlJtNnFuTjBKNGtxSEM5MXdvZlRUZGNiX3dCVnQwcEh5ZTRyWWE0bW1BaVNRYw?oc=5", "date": "2026-12-18T03:44:52+00:00", "source": "FF News", "summary": "", "watch": []}, {"title": "Block Agrees to Nearly $1 Billion in Money Laundering Penalties", "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBWbkZXbVZQSkpBcWw3MFRIWnZVSE00MFNfaGJ6OHlBUmFaRGJrYlJ3Z1BlenB4blpLNHhLM081el9FNkpVQVd2YjMySzdJZS16V2dhXzZQQV8yUVFIam9tYWR5OFlRUQ?oc=5", "date": "2026-12-18T00:24:26+00:00", "source": "cwibc.co.id", "summary": "", "watch": []}, {"title": "Tagged: coinflow", "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE42YUdYcldDQWZaU2QtZWNjQ2RLZmlNQ1RrRlJlLWtUb0hPeDRlb29SaUtMSktYdkE3anFaUzFtWmx6eGxvNjJoMmtvTE93bHpvQTNLUUluRWZldw?oc=5", "date": "2026-12-17T23:03:12+00:00", "source": "Crowdfund Insider", "summary": "", "watch": []}, {"title": "How London’s Financial Technology Sector Is Responding to the Growing Cost of Regulatory Compliance", "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPWGlNVjhCSFo0Qkk2UGNpT0Q3Rjl5bE5ZY0g0TUVVeHBlLV9iMWVCaDd1bjdGMGJrckxDd0lJQUhsb3NCeGpURnNmUTh0bXBGcW9iVVZQVzRYOXFtVGtPSGtSZVQ2elhuUVBuLWNwLWlGT1NkVmRfaFMwNXlwRTE3NXBJOS16UzRZMll0ekd3bmp4WWJGblBlZi1SY3FRUVhDVFRkNC1CdnZxdmdMS1Nna3ZhNXpUd1Ruenlza2hYZ1k2NWc?oc=5", "date": "2026-12-17T18:41:28+00:00", "source": "London Post", "summary": "", "watch": []}, {"title": "Annual report on AML supervision underlines urgent need for reform", "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPQzQxb0k3UllDb2NIcW5NS1FDTUpWUy1QeW51VmlWazZZTXVIMDh4aVg5X0dBbFJ2SFIxMjJncE91YklHck5ZY051V2dQMjJlYjdBSk9BLXM4UHo2Y3NUdkY5alMwQXh3SlFQc3FYZlprNUhyUEZsazcxWGc5YTNGRGRxRldUZElNcF9BdGptNktYSmdPRVNkcnN5RnI1cmFUUGFXZWJR?oc=5", "date": "2026-12-17T16:37:16+00:00", "source": "Spotlight on Corruption", "summary": "", "watch": []}, {"title": "Monzo review: is it right for UK businesses?", "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5ScFJBZWFualhVNXZTRWkyUnR5T1BOc3luOHIzb2swSDBxTXU5SVdHbTBjOVNhQ09Zdk9YLUFxMjA2ZjFWdDZsbDFBNEUyNlktVnBtLUo2eVhqbWRMbjNWUnNvUTVnSW95OTNZZC10dzBnRlpaUXlyOQ?oc=5", "date": "2026-12-17T16:26:51+00:00", "source": "WorldFirst", "summary": "", "watch": []}, {"title": "FCA authorisations performance metrics show improvement, but delays remain", "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPR254cXpVLXBNTUkxLUZzMWQxNGFkQVZDWHlwVV9XMXZjeV9jSm55My1Va295cFEyZ1dWcW05SUtSQzVpN0EydWhHelRKNThVWEhXeUJ5T2Rkc0hvdDdUcEVKbEhEbVIxS2x2UkwzMDZJY0lITnhzNk9Zc09QeWwxeFU0SjBpaXA5OTQzc0IxeW8?oc=5", "date": "2026-12-17T15:00:29+00:00", "source": "Pinsent Masons", "summary": "", "watch": []}, {"title": "FCA Consults on Ancillary Activities Exemption Guidance and Definition of Dealing on Own Account", "link": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxOMTZ0MHE4aVotTUw0bWM0aHhIa183cHNPRjBqZEpuVVB5SVBqbjVCWHlHTEhMWmQ1LXhDbEdkZ3NUTTQ1Nmh4ajByTEw2TjZFN1MtZTBHTVpqZVZ1V2R2NDZPMXB2LW1uTXc5Wl9ENUx5Z0ZtRVhnRTg3ZkIxZTJrN1h4aF92azFTSVVxYUdPajBfSmhCX1F6Vlk1eVNHbGE1dmRYQnpxYWtLcGxTZzhUVFR4VGRnbTdDYS1fYkUxSi1oMlBCTGJrdm1qak5hY184LVl3dEl5Mlg5a3FaRjZkVTBWd28zdWlBZVV5bWlvWElJYXBNME5TMEFLQTJiaGM?oc=5", "date": "2026-12-17T04:30:05+00:00", "source": "NewsBreak: Local News & Alerts", "summary": "", "watch": []}, {"title": "Grapple raises $175m to scale AI invoice-finance platform for Aus SMEs", "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQaF9jQnM3dW1jcHl1UmtiSDQyWS1oMVBOMUNDLXdjV0VCUHZTa0U5aU5QOWtkUmh2S0Y5cEpJbVktMjRrYXBFajAwT0FPZ0Nla0NqX2lHOHJXOFh2eWdqLUVsbjhscFVuYmxKVkNESUlwTVBRbDUtVFJVRmI4SEg1Wmo3cnl4NUM1YV9vaHI2eDdocEtieVhyTzRMN0ZkMEk?oc=5", "date": "2026-12-17T01:02:05+00:00", "source": "The Fintech Times", "summary": "", "watch": []}, {"title": "NALA acquires FCA-authorised Mon Remit to anchor UK expansion", "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOYmZ2RmhvblZVTHNsS1ZNSVJEZDdvc09OTmRSTENleWVqVF9YOC1mdnF3UktaUUZ6WFRJNWR6R0pSY1dfemdxb2J2ZVc0OTdLR1Q3cFBla09fUDd3UVdqXzkzTW5OODZaelRsODhzZnpVZGZDSG96TENMRTR6dGxlN2diLXVpMEh2T0VrMi03U1NtUDZianBkTkY3dw?oc=5", "date": "2026-12-16T22:02:02+00:00", "source": "The Fintech Times", "summary": "", "watch": []}, {"title": "Sokin hits $120m annualised net revenue on 150% retention rate", "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxObkdGWE9HMWF1a0FNb1l1R2FmSldjcHJlUkYyQjFsTjNlaGNxOWk5YVpaQmZCWUR6bFVNcFIzVk5CekVlS2FIajdreENVeU41eHpVVTR4WklSYnZrZmhlckFXeHA5N1Rnb2l1aExkVW5qWU0tQmY3VUozWERwc1J5aGhOLTZIOGU0UmdmX1hqSU9wSjB6a05QTnd3?oc=5", "date": "2026-12-16T22:02:02+00:00", "source": "The Fintech Times", "summary": "", "watch": []}], "error": null}, {"name": "Typologies: crypto, TBML, fraud", "url": "https://news.google.com/rss/search?q=(%22trade-based+money+laundering%22+OR+%22crypto+laundering%22+OR+%22virtual+asset%22+AML+OR+%22pig+butchering%22)+when:14d&hl=en-US&gl=US&ceid=US:en", "items": [{"title": "NFIU trains banks, crypto firms ahead of 2027 FATF evaluation", "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQMVl2bG9sczk1ci1MV0VqbzU1cE5SWmdQZUVTQWVoUGR2VjZkVk9oaVVLTnlKcHRvWERBc2ZTYVd6MkZ3enpEVlUyRDlPZ0FKZ3VMVTlXWHNJd3l3ZllUYk43NGpKbUptc3psRjMtSzY0VnRTQmlLTjR0OUtORE9HalJVell0dlZDbUE?oc=5", "date": "2026-12-17T17:25:13+00:00", "source": "Blueprint Newspapers", "summary": "", "watch": []}, {"title": "[Exclusive] Banks, Virtual Asset Exchanges Face Surcharges for Serious AML Violations; 3% of Revenue Under Consideration", "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBXQmVEMTlPYUxTTm82cGdzbVdFOVo2OXpmZzBwRDNNemdsTFA0V09mUU8wRklVYzEyS0pVa25CcVlDLTZ0UE5BU0VpbFc3WXQyVy1WOWs2OG43ejRMTmR6ZjhMckY?oc=5", "date": "2026-12-16T01:19:10+00:00", "source": "아시아경제", "summary": "", "watch": []}, {"title": "[Exclusive] Banks, Virtual Asset Exchanges Face '3% of Revenue' Surcharge for Serious AML Violations", "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE1CWXhESFRmOFBpeXNLclMwMWtmSWVaalhJM0U0Y2U4dDhXY3J0dnRsaGlhTFRkLXdfOGw3UkMyU1dMSEttajNKQWpHYUtKSEhqRFl4WVNDM25uQnlyUTN2RlBEa2g5bjFNMzkwai1CZDlTb0VHMnF4N2c3NA?oc=5", "date": "2026-12-16T01:19:10+00:00", "source": "아시아경제", "summary": "", "watch": []}, {"title": "PRESIDENT TINUBU EXPANDS VIRTUAL ASSETS COUNCIL MEMBERSHIP, MODIFIES FRAMEWORK", "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQTFF0dWl3RkI0VjZDMmFNcXRzSWZ0OTEzRGdJdE9aRmhlb2doY2RhUEc3VjR0V0ZkbndJa2JFZE02NTlmb0JXeWh2RFNOMjNVcjJhZm55TDNaVmhIRjRjaWRuV2RWc0pNQTFxX1dCUGlkN0tLMDdZaC0zcVBMemZNZVU5UlNIV3ZobGVvdVQ0MjFZMS1Pdmt4dmNYRU9DX3Z4YjFvQ2FlYw?oc=5", "date": "2026-12-15T21:05:59+00:00", "source": "The State House, Abuja", "summary": "", "watch": []}, {"title": "Tinubu Expands Virtual Assets Council Membership", "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9LTTBfRDZ4Y2I4SEVGNTNxUnNHS0JrSlJrQWFsNzFvaEswT2s0Y3d6c1hrWGR5MWpSWjhGSWFnY0RQeXBGazdiQk93V2RyOUl3MUR3OHJBdjJHX2FveUpndXNRTDVlVkg2RVlSbkdMU0owNHFQYmQw?oc=5", "date": "2026-12-15T19:37:58+00:00", "source": "https://thefact.ng/", "summary": "", "watch": []}, {"title": "REGULATION | Nigeria Opens Virtual Asset Office to Coordinate Crypto Regulation", "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE9PZkJ2VjIzSkhZTG5ReGRkTXRmZDBaVkNNSGJrU2RUeGRKQ05aTGRQSllUTGNBT2ZnYXVEejQ1ZVZDa0U3SjJIMHlpYmswUGt2bGtQNGwwdDhVaGFwQ2pIc2VERTRrTWxNOU45MjdMZTRRdXdiQU9XeFpn?oc=5", "date": "2026-12-15T06:00:16+00:00", "source": "BitKE", "summary": "", "watch": []}, {"title": "Korean crypto firms shut down as corporate investment rules stall", "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQWEhXRUNXay13aUY3T3NnSG1LeldSV3FrYnFZc212M2dUeUxvakdwOUJjTHJTbjIyMXhZVXZ6TlBtZHlGaldnLUZ6Snc4NFRKdU53VVhQdDhCbTNDS0M3c2lrdXNrYVhzY3R6SlptbUZBSlAzODBNbFd4U1FOdnhhMtIBlAFBVV95cUxOZGRhYi1MbGV3OFhQVUxrMEc4ZVZQSktTZFdacFluczRzRldrMzN5ZDR0enZOVWlxem1aLXM5bkZvTm9OZEpjYkxpamhYR1ZJQVZ1Qnh4RjFPZmxZVDM5NUp1ZWs5REZHdFpzNTJGZmM3NEpIUG5GM095OUk4QzNUODAwU0liV3JmU1NNeFR4VnRoSzM2?oc=5", "date": "2026-12-12T21:00:00+00:00", "source": "Chosunbiz", "summary": "", "watch": []}, {"title": "Nexo secures AUSTRAC registration as Virtual Asset Service Provider in Australia", "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOTjhWVmdWUkdzQXJyT2pwT0d5QkpMNGpVU0dkUkc3di1OTWh3cDFUMEhvbFFjNERmbmtlNTBVSHV0LVVIb0drbk9rTk9GNk1yT0d6Vlh4U0FQb29VaDhfZFZEZkxHcm8tclA1amxkdFhqUTI3U0hKNUZ6RmZ1QUxJa3EzcDBMSjY4TjB3UzVMTmk2U21USDBRQlVPaWNKQQ?oc=5", "date": "2026-12-11T12:51:36+00:00", "source": "Traders Union", "summary": "", "watch": []}, {"title": "FIA Reports On Emerging Virtual Asset Risks", "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPR1g2WWhudXdza2JqSURxZjNsX25zUExZWFFzOU45WFN6SC1lT1pNemtjMDhqZ2pCQWh6cFJRVXlTRnAwcGEwODF3T05wOEdZeHVFOXlaVDdIQm9od1h5emstNDF2aS1xZHVySXZRQ3RUZmFlcmdBbEJVazBfSUw3MGdHNFZlY1JGTDAyc0lFNS1nREJacEQ2cnlHQXRKQ21YLVNGeW4tdFFhaEIyakZ4Q0VHNEY1djFZQ0JjbEVYODF3QXQ0UERVYQ?oc=5", "date": "2026-12-10T08:23:16+00:00", "source": "Legal 500", "summary": "", "watch": []}, {"title": "Trust Bank organizes AML and CFT workshop for Dhaka region", "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNWXRaYkZ6VVhldHVmaW1SYmkybXJQZk5IcDRHaE5zWDc2OVJjaWRWNmFicml5TjdIVHJyZ3hXWlNhdEJBMmJ6MVVuUndIT05KaFI2REJJcHdxcHk5VThkelN6QUhEanl1cTFVdGZQRlZ2YmpkNXN5TWdDU3YyV2EtYXhJUVpKcVhtd1ZjVnhpZkpmSXJLZHF3Xzgtc1d5VmFB?oc=5", "date": "2026-12-08T08:00:00+00:00", "source": "The Financial Express", "summary": "", "watch": []}, {"title": "Council of Europe supports the Financial Intelligence Unit and the Central Bank to update Anti-Money Laundering indicators", "link": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxOTkxERS1PcGtuUElQemkxYWxHd1NpUU55Uk9lcGQ2Um1GY1F1Tnc2R3dDV3Q1WEVzTmxreTFJMUhqcWFVVEpnVXVFR1B1S190M1diNUtIc0VpaW5kRWNoWnppVWpraUcwOFd1ZjhsemJOUTRhbEdqbVVycFAydW8zbDlTbE4tdElRSVIzdmVhQ3pCZHZtY3BNbHZtZ1I2TFotcnlodXBQeDNFR05jX0dlSFNxYThDUFJ2QjRaS3VSQ0FMaWtEWUhPRHJyb3lTZExiSDh0OWE1Z3I1MDJhUERaeXRGOWZDeDhrM0JXVU4zU2RkamRh?oc=5", "date": "2026-12-04T18:25:43+00:00", "source": "www.coe.int", "summary": "", "watch": []}], "error": null}, {"name": "Terrorist and proliferation financing", "url": "https://news.google.com/rss/search?q=(%22terrorist+financing%22+OR+%22proliferation+financing%22)+when:14d&hl=en-US&gl=US&ceid=US:en", "items": [{"title": "Peruvian and Israeli experts highlight coordination to combat money laundering", "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQcHQ4RDZkTHR2OGlsd3psaHJVS1ZsckRBYUk5RlNmYlB2ZWIzT2ZXazh3MjdvZ3MwTUswYXRldnNzdXRlaFFOd1NBN3ZRWXA2bUgwT09EclNaRUE5eWFQdy1Xc0szanZwMVdPUG9DR1g1bHd2UzRWS3lLUUVJbmE5ZlloUlV3UmFsUXUxU05HSmFVa2NXWl9wOV9hcEdMdDMzWENCUUZpQ3RkTm81Q1owa25vMzV2WTBReFBKeGdzX0dHdw?oc=5", "date": "2026-12-17T17:03:21+00:00", "source": "Agencia Andina", "summary": "", "watch": []}, {"title": "A friendly space for children visiting parents in prison opened in Bosnia and Herzegovina", "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPNjN0Z216QURtQkxHMTNwVXdxakc5c0dZMVpib1BxVF9nMHFVeDI5WFVIWFZONlpZZ0U5Y0hJd0I3aVpjZWFCZktDUTdXTzVWYU93clNsaVZNT0UyejF2eU5nYnFmVlRfaThtQjlaZEdLV2ZBUkVTd1QtVzhtVHA0dHFFdHBsLVpLYjllbFlYSThzNkN5eC1uWDkwSTBka1lzaHNUZUluX0M4R2FPOUhhS3hSNHd1Z240cUN2b1I4aGdJSU1Kb2c?oc=5", "date": "2026-12-17T15:01:41+00:00", "source": "www.coe.int", "summary": "", "watch": []}, {"title": "BSEC stresses strict oversight to prevent illicit financing", "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE1HTkV3aS15c3BTMDUzM01PbzJVcmlIVGRhZlVsSUlmbkxmWUl6QVJmZ1JMdFZjQ0ljYURuY29JX0pDaUd3MFJHQ0ZB?oc=5", "date": "2026-12-17T13:29:15+00:00", "source": "Daily Observer", "summary": "", "watch": []}, {"title": "‘The Minions’ – Iran and North Korea Threaten UK Financial Security", "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPTkZpb0QyQ1VpRU9BT3g3Wl9zZEJRdjJsX2k0R0VRTnhIVzVJbXVtVnR6bUdZdGhyMVhnM1J5Qk9rOHJFUFdyQ3M2bEozR29aU1J6MUxJVkEtQlZGLUx6QUJKYUpUeGJEWW5XV2p4eE9HQkpzeFVmWXVLbmFXcG5hSFBvXzNyWXM5NkxENWpIQ0dTSW1GWFR2Tm5LaFZvZw?oc=5", "date": "2026-12-17T12:48:56+00:00", "source": "Royal United Services Institute (RUSI)", "summary": "", "watch": []}, {"title": "SRA AML Risk Assessment 2026: New Risks for Law Firms", "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFAxc1I3QWtpS2hrbEdnZ250NmNOTFJVdXEtbVdrWk03M2NKQU9kamp5MXZzcGtFU1MzSlRUSVBCSDBJY3hQajJqRl9yaXdHMFJCQVJGU2FFVnRnZ0prR09QRXZpNGt2Vm1q?oc=5", "date": "2026-12-17T06:57:24+00:00", "source": "Solicitor News", "summary": "", "watch": []}, {"title": "European Supervisory Authorities Consult On Anti-Money Laundering And Counter Terrorist Financing Guidelines", "link": "https://news.google.com/rss/articles/CBMijgJBVV95cUxOeTh6ZGhwcldvRFQ0eGlYVHJyaDNRUzd3NHMtV1RKRmdlZUZ4QXV6ZVg5QWR6OWJncHYtUHNxa2tRS0ZZaXE5d0pVWnhOQTkyUk1zWGRkc090Ti1uTktwcDhfV2RMNTRTR0oxbDFTWnZ2S25CMS1wMUZFcm5rdW9ITi1IS0x0bUVFYWRVNDhsNnExOFd6QXluZlhNeXc4NFJJN1JQVVFvd1NRRFFGU2NNdVdRY2dveDBpNVZpZUJRVjR3Q0RlNzlOc3BYLWUtZEdnbVcyUTRPQUR2a0g1T2F4NHRaSUFkWEpEbjBOM3gzcUExa1Q3cVI5dVYwSHdhVDNRWHVtWkdhVk1Gd2dINkE?oc=5", "date": "2026-12-17T03:47:31+00:00", "source": "Legal 500", "summary": "", "watch": []}, {"title": "Pioneering simulation-based training to combat online child trafficking in Bosnia and Herzegovina", "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxOOXpIaW82LTZvY3ZKMTgyOHZ2UWZTWlkyTnJXbnh1Z1dtcWdjRjBybHVQLWdRQXZjUmpUSnhfaFNCUF8xUW5XOFlvVGpNTG5BeFQzTXZnOXRfbzk0T29NVWRuUmZtUURYbjd3cVRWWC1rR2J0SzFpUE5hZUlKTkRxdUpCcGZDODg2dWlHcGJaOXJPTEtLR2loRENMOW5PQnVSMEhHdkF4QUZxUGtvYTFiLUZRWVk1Ri11ZlZ3WGlPWjJlZXZpSFE2Mk9KdUQ0c1JE?oc=5", "date": "2026-12-16T22:59:43+00:00", "source": "www.coe.int", "summary": "", "watch": []}, {"title": "European Supervisory Authorities Publish Joint Guidelines On A Risk-Based Approach To Anti-Money Laundering And Terrorist Financing Supervision", "link": "https://news.google.com/rss/articles/CBMiwwJBVV95cUxNcnRrWDVoa1ZqV1Y1V2dpUUNMdGVNaDZCQ0dndW1Xd1RJQ1FZeGYtbFl0NDd0RzRDb1FtSGpPSG95ZGFRdWZQbFJSUVVSTFN6bVI5Y2pIQUR0VUswM19vdDRfZF9zclg2UjdfQW1ZVWRxMlJrSG5NcGNSeEJzQ25QZ0RpSWhFMjBnazdISE8ydExJM3JWcmg5bGpzVzdZeGRHTnVuT2Y1ZjA1dmpsUG8zZ3JEMnB6NFRiMlNraGh2TEJackl5OTRYaFZsR29iMHZ6SXA2U09STEtiTl9OTjlWcG5LZ3M5cklneE9hRk5BeFBCTjJqYzNjWWs2X2gwLTVvMlBxRG5oc0VxXy10Szd2REZpQVlyeEp6LVBBWTcxZTczc0c5MDJHS3g0YmFzT3NDMXc4MmNhMXZDcXpmZGVibV9jZw?oc=5", "date": "2026-12-16T17:45:29+00:00", "source": "Legal 500", "summary": "", "watch": []}, {"title": "AML/CFT reports", "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE85RG9ia1BrNFhycndlTklNcHp6a0E4Y1h0R0pRQ3htbjlPRWFvaHQ0RGdZanpXQUNDbV9EclgySk9WSjM4TERwUjFmVkd1QjZLMnUzdm5VcnhyT25wd2hubnZLRVU5N2p6X3Qw?oc=5", "date": "2026-12-16T15:07:57+00:00", "source": "Global Regulation Tomorrow", "summary": "", "watch": []}, {"title": "Burundi lottery holds gambling AML compliance workshop", "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1zMHVkUldTZlRRTWxnVHVqWVZuSkxoejBmUHFrVWc2Qzg1dWZwbUhIR0ZTb2gxdkpOaUpsRGtOd0R6bFhhY0FmU3hpTWV5d0ltTFZtaWtVSU5aV04tSy1kZzRaZTItU1dwVEE?oc=5", "date": "2026-12-16T08:34:33+00:00", "source": "Focus Gaming News", "summary": "", "watch": []}, {"title": "G20 sees need for 'faster and more predictable debt treatments', condemns terrorism in Doral Declaration", "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNaThMQUdKYXV4NGpVTFlNRUlseWVmZjVPNWIxV0pHNmJFaENyTlBQTW8xR3VsUUNVb09CWnl2QWFaaXYyWW53elR6WXY3RWhIU2hyZUtuSVdzamN2clF4aGFDSjJWcUJzSFdGeEFQY0k5NHZZaDA1NTJlNUtXYXR5M0h2ajJzMERTbXRiOWQwa0FYR3M1d2FSUFloYTNfMjBPdDRfaFhvZU1FWDRXUjZOaXBaNWVyZkdMV2g1N1ZxQkIyT1g5d1B2ZFprZXpKTzdtaUg0?oc=5", "date": "2026-12-15T22:26:00+00:00", "source": "IANS LIVE", "summary": "", "watch": []}], "error": null}]}], "sanctions": [{"label": "UK Sanctions List", "error": null, "count": 6479, "list_date": "17/12/2026", "baseline": false, "events": [{"seen": "2026-12-17T16:17:41.215655+00:00", "list_date": "17/12/2026", "added_count": 1, "removed_count": 1, "amended": 2, "added": [{"name": "IMO 9299135", "type": "Ship", "regime": "Russia", "updated": "17/12/2026", "id": "RUS3829"}], "removed": [{"name": "MANDALA", "type": "Ship", "regime": "Russia", "updated": "15/10/2025", "id": "RUS3121"}]}, {"seen": "2026-12-16T19:46:59.840678+00:00", "list_date": "16/12/2026", "added_count": 0, "removed_count": 1, "amended": 3, "added": [], "removed": [{"name": "Anzhelika Khan", "type": "Individual", "regime": "Russia", "updated": "09/04/2025", "id": "RUS1359"}]}, {"seen": "2026-12-16T04:39:29.250219+00:00", "list_date": "15/12/2026", "added_count": 4, "removed_count": 0, "amended": 0, "added": [{"name": "Johnson OLONY", "type": "Individual", "regime": "South Sudan", "updated": "15/12/2026", "id": "SSU0014"}, {"name": "Oyet Nathaniel PIERINO", "type": "Individual", "regime": "South Sudan", "updated": "15/12/2026", "id": "SSU0016"}, {"name": "Paul Nang MAJOK", "type": "Individual", "regime": "South Sudan", "updated": "15/12/2026", "id": "SSU0015"}, {"name": "Thomas CIRILLO", "type": "Individual", "regime": "South Sudan", "updated": "15/12/2026", "id": "SSU0017"}], "removed": []}, {"seen": "2026-12-15T07:22:17.140142+00:00", "list_date": "14/12/2026", "added_count": 1, "removed_count": 0, "amended": 0, "added": [{"name": "Centre for Radio-Electronic Intelligence by Means of Communication (TsRRSS)", "type": "Entity", "regime": "Cyber", "updated": "14/12/2026", "id": "CYB0130"}], "removed": []}, {"seen": "2026-12-12T03:02:14.508655+00:00", "list_date": "11/12/2026", "added_count": 0, "removed_count": 0, "amended": 13, "added": [], "removed": []}, {"seen": "2026-12-10T00:36:44.947543+00:00", "list_date": "09/12/2026", "added_count": 0, "removed_count": 0, "amended": 1, "added": [], "removed": []}, {"seen": "2026-12-07T23:37:32.828584+00:00", "list_date": "07/12/2026", "added_count": 0, "removed_count": 0, "amended": 3, "added": [], "removed": []}, {"seen": "2026-12-02T07:34:48.957845+00:00", "list_date": "02/12/2026", "added_count": 17, "removed_count": 0, "amended": 1, "added": [{"name": "BUREAU 1440 LIMITED LIABILITY COMPANY", "type": "Entity", "regime": "Russia", "updated": "02/12/2026", "id": "RUS3822"}, {"name": "ERSTVAK LOGISTIK LIMITED LIABILITY COMPANY", "type": "Entity", "regime": "Russia", "updated": "02/12/2026", "id": "RUS3821"}, {"name": "JOINT STOCK COMPANY \"VREMYA-CH\"", "type": "Entity", "regime": "Russia", "updated": "02/12/2026", "id": "RUS3826"}, {"name": "JOINT STOCK COMPANY FAB RASSVET", "type": "Entity", "regime": "Russia", "updated": "02/12/2026", "id": "RUS3825"}, {"name": "JOINT STOCK COMPANY GAZPROM SPACE SYSTEMS", "type": "Entity", "regime": "Russia", "updated": "02/12/2026", "id": "RUS3828"}, {"name": "JOINT STOCK COMPANY GEOFIZIKA COSMOS", "type": "Entity", "regime": "Russia", "updated": "01/12/2026", "id": "RUS3817"}, {"name": "JOINT STOCK COMPANY URALREDMET", "type": "Entity", "regime": "Russia", "updated": "02/12/2026", "id": "RUS3816"}, {"name": "LIMITED LIABILITY COMPANY 5S GROUP", "type": "Entity", "regime": "Russia", "updated": "02/12/2026", "id": "RUS3823"}, {"name": "LIMITED LIABILITY COMPANY CNC PLUS", "type": "Entity", "regime": "Russia", "updated": "02/12/2026", "id": "RUS3812"}, {"name": "LIMITED LIABILITY COMPANY ENGINEERING COMPANY WISE-TECH", "type": "Entity", "regime": "Russia", "updated": "02/12/2026", "id": "RUS3813"}, {"name": "LIMITED LIABILITY COMPANY ENTERPRISE ELTEX", "type": "Entity", "regime": "Russia", "updated": "02/12/2026", "id": "RUS3827"}, {"name": "LIMITED LIABILITY COMPANY ERSTVAK", "type": "Entity", "regime": "Russia", "updated": "02/12/2026", "id": "RUS3819"}, {"name": "LIMITED LIABILITY COMPANY HOLDING INTELLIGENT COMPUTER SYSTEMS", "type": "Entity", "regime": "Russia", "updated": "02/12/2026", "id": "RUS3824"}, {"name": "LIMITED LIABILITY COMPANY RESEARCH AND PRODUCTION ENTERPRISE UNIVERSAL PRIBOR", "type": "Entity", "regime": "Russia", "updated": "02/12/2026", "id": "RUS3814"}, {"name": "MAISON DU COMMERCE DU TOGO", "type": "Entity", "regime": "Russia", "updated": "01/12/2026", "id": "RUS3818"}, {"name": "MAUNDER MASCHINEN LIMITED LIABILITY COMPANY", "type": "Entity", "regime": "Russia", "updated": "02/12/2026", "id": "RUS3820"}, {"name": "Maksim Vladimirovich FILCHENKOV", "type": "Individual", "regime": "Russia", "updated": "02/12/2026", "id": "RUS3815"}], "removed": []}, {"seen": "2026-11-26T19:25:21.403631+00:00", "list_date": "26/11/2026", "added_count": 1, "removed_count": 0, "amended": 2, "added": [{"name": "IMO 8027705", "type": "Ship", "regime": "Libya", "updated": "26/11/2026", "id": "LIB0080"}], "removed": []}, {"seen": "2026-11-24T20:29:43.690084+00:00", "list_date": "24/11/2026", "added_count": 4, "removed_count": 0, "amended": 1, "added": [{"name": "Abdul Hakim AL KHAIWANI", "type": "Individual", "regime": "Global Human Rights and International Humanitarian Law Sanctions Regulations 2026", "updated": "24/11/2026", "id": "GHR0216"}, {"name": "Abdulkarim Amiruddin Hussein AL-HOUTHI", "type": "Individual", "regime": "Global Human Rights and International Humanitarian Law Sanctions Regulations 2026", "updated": "24/11/2026", "id": "GHR0217"}, {"name": "Mohamed MOUFLEH", "type": "Individual", "regime": "Global Human Rights and International Humanitarian Law Sanctions Regulations 2026", "updated": "24/11/2026", "id": "GHR0215"}, {"name": "Sarim Al Din Mufadal", "type": "Individual", "regime": "Global Human Rights and International Humanitarian Law Sanctions Regulations 2026", "updated": "24/11/2026", "id": "GHR0214"}], "removed": []}, {"seen": "2026-11-23T21:54:03.100377+00:00", "list_date": "23/11/2026", "added_count": 5, "removed_count": 0, "amended": 1, "added": [{"name": "Kyaw SOE", "type": "Individual", "regime": "Myanmar", "updated": "23/11/2026", "id": "MYA0089"}, {"name": "Kyaw Swar OO", "type": "Individual", "regime": "Myanmar", "updated": "23/11/2026", "id": "MYA0090"}, {"name": "Myat Thet Oo", "type": "Individual", "regime": "Myanmar", "updated": "23/11/2026", "id": "MYA0086"}, {"name": "Myo Htut HLAING", "type": "Individual", "regime": "Global Human Rights and International Humanitarian Law Sanctions Regulations 2026", "updated": "23/11/2026", "id": "GHR0218"}, {"name": "Myo Min TUN", "type": "Individual", "regime": "Myanmar", "updated": "23/11/2026", "id": "MYA0088"}], "removed": []}, {"seen": "2026-11-20T18:20:50.736106+00:00", "list_date": "20/11/2026", "added_count": 0, "removed_count": 1, "amended": 4, "added": [], "removed": [{"name": "LNG SOARS", "type": "Ship", "regime": "Russia", "updated": "24/02/2026", "id": "RUS3470"}]}], "checked": "2026-12-18T16:04:09.081903+00:00", "source": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml", "search": "https://www.gov.uk/government/publications/the-uk-sanctions-list", "note": "UK sanctions apply in the Turks and Caicos Islands. Re-screen customers when designations are added."}, {"label": "OFAC SDN List", "error": null, "count": 19617, "list_date": "", "baseline": false, "events": [{"seen": "2026-12-18T16:04:09.081903+00:00", "list_date": "", "added_count": 0, "removed_count": 1, "amended": 0, "added": [], "removed": [{"name": "CABELLO CONTRERAS, Daniella Desiree", "type": "Individual", "regime": "VENEZUELA", "id": "51269"}]}, {"seen": "2026-12-16T19:46:59.840678+00:00", "list_date": "", "added_count": 24, "removed_count": 49, "amended": 0, "added": [{"name": "BASSETT, Dwayne Andrew", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "56741"}, {"name": "BOWE JR., Mario Alexander", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "56652"}, {"name": "BOWE, Alecia Shawjuan", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "56531"}, {"name": "BOWEPARTNERS AND ASSOCIATES CORPORATE SERVICES LIMITED", "type": "Entity", "regime": "ILLICIT-DRUGS-EO14059", "id": "56533"}, {"name": "BOWEPARTNERS AND ASSOCIATES MANAGEMENT COMPANY LIMITED COUNSEL AND ATTORNEYS-AT-LAW", "type": "Entity", "regime": "ILLICIT-DRUGS-EO14059", "id": "56532"}, {"name": "C6-JET", "type": "Aircraft", "regime": "ILLICIT-DRUGS-EO14059", "id": "59352"}, {"name": "COMPLETE CONSTRUCTION INVESTMENT AND DEVELOPMENT CO. LTD", "type": "Entity", "regime": "ILLICIT-DRUGS-EO14059", "id": "56534"}, {"name": "DAVIDSON, Danny", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "56736"}, {"name": "DAVIS, Riccardo Adolphus", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "56525"}, {"name": "DELANCY, Domonick Cordell", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "56522"}, {"name": "ELLIS, Sheikh Vashon", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "56734"}, {"name": "FERGUSON, Darren Arthur", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "56523"}, {"name": "HIELD, Samson Robert", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "56530"}, {"name": "K.W. PAVING LTD.", "type": "Entity", "regime": "ILLICIT-DRUGS-EO14059", "id": "59353"}, {"name": "MEDINA MARMOLEJO, Ricardo", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "56653"}, {"name": "OLIVER, Elvis Elkana", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "56654"}, {"name": "PPP INVESTMENTS AND CONSTRUCTION CO. LTD", "type": "Entity", "regime": "ILLICIT-DRUGS-EO14059", "id": "56529"}, {"name": "SCAVELLA, Joshua McDonald", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "56524"}, {"name": "SEYMOUR, Raleigh", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "56739"}, {"name": "SEYMOUR, Vandyke", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "56738"}, {"name": "SMITH, Pedro Vincent", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "56732"}, {"name": "SYMONETTE, Prince Albert", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "56526"}, {"name": "TOP NOTCH BUILDERS LIMITED", "type": "Entity", "regime": "ILLICIT-DRUGS-EO14059", "id": "56528"}, {"name": "WHYMS, Khadaff Travaldo", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "56444"}], "removed": [{"name": "ADJUSTMENT BUSINESS CORP.", "type": "Entity", "regime": "SDNTK", "id": "19198"}, {"name": "ALBORADA GARDENS, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19157"}, {"name": "ALBORADA S.A.", "type": "Entity", "regime": "SDNTK", "id": "19156"}, {"name": "BIENES RAICES DEL CARIBE, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19167"}, {"name": "CACIQUE 1 S.A.", "type": "Entity", "regime": "SDNTK", "id": "19168"}, {"name": "DESARROLLO URBANISTICO DEL ATLANTICO, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19202"}, {"name": "DISTRIBUIDORA MARBELLA, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19190"}, {"name": "FELIX B. MADURO S.A.", "type": "Entity", "regime": "SDNTK", "id": "19147"}, {"name": "GLENDOR FINANCE S.A.", "type": "Entity", "regime": "SDNTK", "id": "19183"}, {"name": "GRUPO CEDRO PANAMA S.A.", "type": "Entity", "regime": "SDNTK", "id": "19195"}, {"name": "GRUPO CIMA PANAMA, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19144"}, {"name": "GRUPO W S.A.", "type": "Entity", "regime": "SDNTK", "id": "18952"}, {"name": "GRUPO WISA, S.A.", "type": "Entity", "regime": "SDNTK", "id": "18951"}, {"name": "HOTELERA MUNDIAL, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19158"}, {"name": "INMOBILIARIA J & M CORP", "type": "Entity", "regime": "SDNTK", "id": "19174"}, {"name": "INMOBILIARIA MULTI-TIENDAS, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19188"}, {"name": "INMOBILIARIA ROYPAL, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19146"}, {"name": "INVERSIONES LDT, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19178"}, {"name": "KIM, Myong Chol", "type": "Individual", "regime": "DPRK3", "id": "40205"}, {"name": "LA GRAN VIA ZONA LIBRE, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19170"}, {"name": "LA RIVIERA, PANAMA, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19184"}, {"name": "LAGUNA MAR INTERNACIONAL, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19193"}, {"name": "MALALA 786, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19180"}, {"name": "MEDAL INVERSIONES, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19199"}, {"name": "NARANJO ABAJO, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19150"}, {"name": "NUTRISHOP, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19175"}, {"name": "PANAMA-CHILE INTERNACIONAL, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19162"}, {"name": "PANLI HOLDINGS, INC.", "type": "Entity", "regime": "SDNTK", "id": "19149"}, {"name": "PLAZA MILENIO, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19165"}, {"name": "RESIDENCIAL CANAL VIEW, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19172"}, {"name": "SEGOVIA IMPORT & EXPORT CORP.", "type": "Entity", "regime": "SDNTK", "id": "19161"}, {"name": "SERVICIO DE EQUIPO RODANTE INCORPORADO", "type": "Entity", "regime": "SDNTK", "id": "19179"}, {"name": "SISTEMA CORESCO, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19176"}, {"name": "SOHO DEVELOPERS, INC.", "type": "Entity", "regime": "SDNTK", "id": "19151"}, {"name": "TROLL PROPERTIES, INC.", "type": "Entity", "regime": "SDNTK", "id": "19187"}, {"name": "V.P. PROPERTIES, INC.", "type": "Entity", "regime": "SDNTK", "id": "19159"}, {"name": "VIDA PANAMA (ZONA LIBRE) S.A.", "type": "Entity", "regime": "SDNTK", "id": "18950"}, {"name": "VISION 20-20, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19194"}, {"name": "WAKED DARWICH, Mohamed Abdo", "type": "Individual", "regime": "SDNTK", "id": "19130"}, {"name": "WAKED FARES, Abdul Mohamed", "type": "Individual", "regime": "SDNTK", "id": "18941"}, {"name": "WAKED HATUM, Ali", "type": "Individual", "regime": "SDNTK", "id": "18944"}, {"name": "WAKED HATUM, Gazy", "type": "Individual", "regime": "SDNTK", "id": "18942"}, {"name": "WAKED HATUM, Jalal Ahmed", "type": "Individual", "regime": "SDNTK", "id": "18943"}, {"name": "WAKED HATUM, Nidal Ahmed", "type": "Individual", "regime": "SDNTK", "id": "18940"}, {"name": "WAKED MONEY LAUNDERING ORGANIZATION", "type": "Entity", "regime": "SDNTK", "id": "18939"}, {"name": "WAREHOUSE OUTLETS, S.A.", "type": "Entity", "regime": "SDNTK", "id": "19186"}, {"name": "WAYSIDE CORPORATION", "type": "Entity", "regime": "SDNTK", "id": "19182"}, {"name": "WESTLINE ENTERPRISES, INC.", "type": "Entity", "regime": "SDNTK", "id": "19308"}, {"name": "XZACT, INC.", "type": "Entity", "regime": "SDNTK", "id": "19155"}]}, {"seen": "2026-12-16T04:39:29.250219+00:00", "list_date": "", "added_count": 8, "removed_count": 0, "amended": 0, "added": [{"name": "BEST CAMBODIA SECURITY SERVICE CO., LTD.", "type": "Entity", "regime": "CYBER4", "id": "59336"}, {"name": "DARA SECURITY SERVICE CO., LTD.", "type": "Entity", "regime": "CYBER4", "id": "59363"}, {"name": "KIMLEAP, Phat", "type": "Individual", "regime": "CYBER4", "id": "59327"}, {"name": "LAOS MOBILE COMMUNICATIONS SOLE CO LTD", "type": "Entity", "regime": "CYBER4", "id": "59396"}, {"name": "LEAP SOMNANG SECURITY CO., LTD.", "type": "Entity", "regime": "CYBER4", "id": "59321"}, {"name": "SECURITY RESPONSE CAMBODIA CO., LTD.", "type": "Entity", "regime": "CYBER4", "id": "59331"}, {"name": "SOPHAT, Ban", "type": "Individual", "regime": "CYBER4", "id": "59323"}, {"name": "ZD SECURITY CO., LTD.", "type": "Entity", "regime": "CYBER4", "id": "59362"}], "removed": []}, {"seen": "2026-12-11T03:02:26.589023+00:00", "list_date": "", "added_count": 2, "removed_count": 0, "amended": 0, "added": [{"name": "AL-AWLAKI, Sa'ad bin Atef", "type": "Individual", "regime": "SDGT", "id": "59360"}, {"name": "AL-QOSI, Ibrahim Ahmed Mahmoud", "type": "Individual", "regime": "SDGT", "id": "59361"}], "removed": []}, {"seen": "2026-12-10T00:36:44.947543+00:00", "list_date": "", "added_count": 33, "removed_count": 0, "amended": 0, "added": [{"name": "ARELLANO SANCHEZ, Eduardo", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59201"}, {"name": "BERRELLEZ PELAYO, Edgar Ruben", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "58994"}, {"name": "CABALLERO BROUSSET, Alberto", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "58995"}, {"name": "CENTRO CAMBIARIO TIO SAM S.A. DE C.V.", "type": "Entity", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59192"}, {"name": "CONEJO CHAVEZ, Virginio", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59205"}, {"name": "CUEVA COVARRUBIAS, Gabriel", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59191"}, {"name": "CUSTODIA REVENUE", "type": "Entity", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "58998"}, {"name": "DOMINGUEZ AGRAZ, Maclovio", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59207"}, {"name": "ESPERON OTERO, Daniel", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "58996"}, {"name": "GARCIA ROJAS, Conrrado", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59206"}, {"name": "GRUPO EMPRESARIAL GORILLA CROWN S.A. DE C.V.", "type": "Entity", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59194"}, {"name": "GUTIERREZ AGUIRRE, Susana", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "58877"}, {"name": "HOSPEDAJE MXMAR, S.A. DE C.V.", "type": "Entity", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59000"}, {"name": "ISIORDIA MARQUEZ, Jorge Luis", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59210"}, {"name": "KVY LA CRUZ, S.A. DE C.V.", "type": "Entity", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59001"}, {"name": "LARIOS GARCIA, Martin", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59211"}, {"name": "MACHAIN CHAVARIN, Hector Ivan", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59204"}, {"name": "MACHUCA BAILON, Jose Antonio", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59197"}, {"name": "MARANATHA RANCHO LOS CUEVA S. DE P.R. DE R.L.", "type": "Entity", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59195"}, {"name": "MARMOLEJO CARMONA, Edgar Eduardo", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59212"}, {"name": "MEDRANO PALOMERA, Roberto", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59190"}, {"name": "MEZA ESPINOSA, Carlos Vidal", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59208"}, {"name": "MORIN FLORES, Raul", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59196"}, {"name": "MURILLO PINEDA, Jose Ranferi", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59200"}, {"name": "MURILLO PINEDA, Ranferi Eduardo", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59202"}, {"name": "OLAZABA RAZO, Fernando Antonio", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59198"}, {"name": "PARRA MARMOLEJO, Salvador Ulises", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59209"}, {"name": "RANCHO ELIZABETH", "type": "Entity", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "58878"}, {"name": "RIVERA NAVARRO, Nicolas", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59213"}, {"name": "ROJAS GARCIA, Jose Manuel", "type": "Individual", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59199"}, {"name": "SERVICIOS DLMAR, S.A. DE C.V.", "type": "Entity", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59002"}, {"name": "SIDERCO S.A. DE C.V.", "type": "Entity", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59193"}, {"name": "VACACIONES VG, S.A. DE C.V.", "type": "Entity", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "59003"}], "removed": []}, {"seen": "2026-12-08T21:46:14.987410+00:00", "list_date": "", "added_count": 35, "removed_count": 2, "amended": 0, "added": [{"name": "ALLIED CHARTERING S.A.", "type": "Entity", "regime": "SDGT] [IFSR", "id": "59317"}, {"name": "AMSTRAD MARITIME CO., LIMITED", "type": "Entity", "regime": "IRAN-EO13902", "id": "59355"}, {"name": "AMSTRAD MARITIME LP", "type": "Entity", "regime": "IRAN-EO13902", "id": "59341"}, {"name": "ARADAS ENERGY FZCO", "type": "Entity", "regime": "SDGT", "id": "59340"}, {"name": "AVERIN, Kirill Vladimirovich", "type": "Individual", "regime": "SDGT", "id": "59346"}, {"name": "BARANSKYI, Viktor", "type": "Individual", "regime": "IRAN-EO13902", "id": "59326"}, {"name": "BUREVESTMARIN LLC", "type": "Entity", "regime": "SDGT", "id": "59357"}, {"name": "CHRISTOFORIDI, Labrini", "type": "Individual", "regime": "SDGT", "id": "59339"}, {"name": "DOMINION SHIP SERVICES LP", "type": "Entity", "regime": "IRAN-EO13902", "id": "59343"}, {"name": "EQUUS MARE SHIPPING AND TRADING CO. PTE. LTD.", "type": "Entity", "regime": "IRAN-EO13902", "id": "59328"}, {"name": "EVERLOADING LP", "type": "Entity", "regime": "IRAN-EO13902", "id": "59344"}, {"name": "FLOURIS, Ioannis", "type": "Individual", "regime": "SDGT", "id": "59335"}, {"name": "HAMED, Karim Mohamed Osman", "type": "Individual", "regime": "SDGT", "id": "59338"}, {"name": "HAO FAN", "type": "Vessel", "regime": "IRAN-EO13902", "id": "59312"}, {"name": "IALAIA, Ariadne", "type": "Individual", "regime": "SDGT", "id": "59342"}, {"name": "IVANOV, Mykhailo", "type": "Individual", "regime": "IRAN-EO13902", "id": "59311"}, {"name": "KUZNETSOV, Oleksii", "type": "Individual", "regime": "IRAN-EO13902", "id": "59318"}, {"name": "LAKAN PRISON", "type": "Entity", "regime": "CAATSA - IRAN", "id": "59359"}, {"name": "MRK SHIPMANAGEMENT SRL", "type": "Entity", "regime": "IRAN-EO13902", "id": "59325"}, {"name": "NAEMA TRADING LP", "type": "Entity", "regime": "IRAN-EO13902", "id": "59351"}, {"name": "OCEAN WIND SHIPPING LTD", "type": "Entity", "regime": "IRAN-EO13902", "id": "59334"}, {"name": "OLIMA SHIP SERVICES LP", "type": "Entity", "regime": "IRAN-EO13902", "id": "59345"}, {"name": "PORTO SHIPPING LP", "type": "Entity", "regime": "IRAN-EO13902", "id": "59347"}, {"name": "POWERFUL SUPER LIMITED", "type": "Entity", "regime": "IRAN-EO13902", "id": "59314"}, {"name": "PROGRESSIVE TANKERS LP", "type": "Entity", "regime": "IRAN-EO13902", "id": "59348"}, {"name": "ROMANOVSCAIA, Ludmila", "type": "Individual", "regime": "IRAN-EO13902", "id": "59322"}, {"name": "SALUTE LEGEND", "type": "Vessel", "regime": "IRAN-EO13902", "id": "59316"}, {"name": "SAMSON, Alina", "type": "Individual", "regime": "IRAN-EO13902", "id": "59332"}, {"name": "SAPPHIRE MARITIME LTD", "type": "Entity", "regime": "IRAN-EO13902", "id": "59310"}, {"name": "SELMA SHIPPING LP", "type": "Entity", "regime": "IRAN-EO13902", "id": "59350"}, {"name": "STERGIOPOULOS, Alexandros", "type": "Individual", "regime": "SDGT", "id": "59329"}, {"name": "SYNC SOLUTION, SRL", "type": "Entity", "regime": "IRAN-EO13902", "id": "59356"}, {"name": "VICTORIA SHIPPING VENTURES LLC FZ", "type": "Entity", "regime": "SDGT", "id": "59354"}, {"name": "ZINGER SHIPPING LLC FZ", "type": "Entity", "regime": "IRAN-EO13902", "id": "59315"}, {"name": "ZOLOS SHIPPING SRL", "type": "Entity", "regime": "IRAN-EO13902", "id": "59330"}], "removed": [{"name": "3NOD DIGITAL HONG KONG LIMITED", "type": "Entity", "regime": "RUSSIA-EO14024", "id": "49498"}, {"name": "DISTRIBUIDORA Y COMERCIALIZADORA ATAF", "type": "Entity", "regime": "SDGT] [ILLICIT-DRUGS-EO14059", "id": "58739"}]}, {"seen": "2026-12-07T23:37:32.828584+00:00", "list_date": "", "added_count": 0, "removed_count": 63, "amended": 0, "added": [], "removed": [{"name": "ABD EL-RAHMAN, Suhayl Salim", "type": "Individual", "regime": "SOMALIA", "id": "13367"}, {"name": "AGRICOLA DOIMA DEL NORTE DEL VALLE LTDA.", "type": "Entity", "regime": "SDNT", "id": "7283"}, {"name": "AGROPECUARIA MIRALINDO S.A.", "type": "Entity", "regime": "SDNT", "id": "7284"}, {"name": "AL DIAB II", "type": "Vessel", "regime": "IRAN-EO13902", "id": "56839"}, {"name": "ALVAREZ ZEPEDA, Alfredo", "type": "Individual", "regime": "SDNTK", "id": "12309"}, {"name": "AZZA AIR TRANSPORT COMPANY LTD.", "type": "Entity", "regime": "DARFUR", "id": "10369"}, {"name": "BANANERA AGRICOLA S.A.", "type": "Entity", "regime": "SDNT", "id": "7576"}, {"name": "BELTRAN LEYVA, Hector", "type": "Individual", "regime": "SDNTK", "id": "11726"}, {"name": "BELTRAN LEYVA, Marcos Arturo", "type": "Individual", "regime": "SDNTK", "id": "10899"}, {"name": "BRDJANIN, Radoslav", "type": "Individual", "regime": "BALKANS", "id": "7665"}, {"name": "CANO ALZATE, Yolanda Sofia", "type": "Individual", "regime": "SDNT", "id": "9993"}, {"name": "CARDENAS GUILLEN, Ezequiel", "type": "Individual", "regime": "SDNTK", "id": "11530"}, {"name": "CASTREJON PENA, Victor Nazario", "type": "Individual", "regime": "SDNTK", "id": "11926"}, {"name": "COMPANIA DE FOMENTO MERCANTIL S.A.", "type": "Entity", "regime": "SDNT", "id": "7580"}, {"name": "CONSTRUCCIONES PROGRESO DEL PUERTO S.A.", "type": "Entity", "regime": "SDNT", "id": "7581"}, {"name": "CONTRERAS NOVOA, Hector", "type": "Individual", "regime": "SDNTK", "id": "11700"}, {"name": "CREDISA S.A.", "type": "Entity", "regime": "SDNT", "id": "7583"}, {"name": "CRIADERO LA LUISA E.U.", "type": "Entity", "regime": "SDNT", "id": "7584"}, {"name": "DIANA", "type": "Vessel", "regime": "IRAN-EO13902", "id": "56644"}, {"name": "DIAS DE MENDONCA, Leonardo", "type": "Individual", "regime": "SDNTK", "id": "7819"}, {"name": "DIVINE POWER", "type": "Vessel", "regime": "SDGT", "id": "50101"}, {"name": "DORIA CASTILLO, Danit Dario", "type": "Individual", "regime": "SDNTK", "id": "12423"}, {"name": "DRAGADOS Y MUELLES GAVIOTA LTDA.", "type": "Entity", "regime": "SDNT", "id": "7585"}, {"name": "EJERCITO REVOLUCIONARIO POPULAR ANTITERRORISTA DE COLOMBIA", "type": "Entity", "regime": "SDNTK", "id": "11868"}, {"name": "FELICITA", "type": "Vessel", "regime": "IRAN-EO13902", "id": "57016"}, {"name": "GANADERIA EL VERGEL LTDA.", "type": "Entity", "regime": "SDNT", "id": "7286"}, {"name": "GANADERIAS BILBAO LTDA.", "type": "Entity", "regime": "SDNT", "id": "7287"}, {"name": "GAVIOTAS LTDA.", "type": "Entity", "regime": "SDNT", "id": "10004"}, {"name": "GLOBAL STAR", "type": "Vessel", "regime": "IRAN-EO13902", "id": "53889"}, {"name": "GOMEZ APONTE, Laura Victoria", "type": "Individual", "regime": "SDNT", "id": "7302"}, {"name": "GOMEZ MARIN LTDA.", "type": "Entity", "regime": "SDNT", "id": "10003"}, {"name": "GUERRERO CASTILLO, Pedro Oliveiro", "type": "Individual", "regime": "SDNTK", "id": "11833"}, {"name": "HADZIHASANOVIC, Enver", "type": "Individual", "regime": "BALKANS", "id": "7688"}, {"name": "HURTADO ROMERO, Jairo Jose", "type": "Individual", "regime": "SDNT", "id": "7308"}, {"name": "INMOBILIARIA EL ESCORIAL LTDA.", "type": "Entity", "regime": "SDNT", "id": "7288"}, {"name": "INMOBILIARIA LINARES LTDA.", "type": "Entity", "regime": "SDNT", "id": "7289"}, {"name": "INMOBILIARIA PASADENA LTDA.", "type": "Entity", "regime": "SDNT", "id": "7290"}, {"name": "INVERSIONES LA QUINTA Y CIA. LTDA.", "type": "Entity", "regime": "SDNT", "id": "7291"}, {"name": "INVERSIONES MACARNIC PATINO Y CIA S.C.S.", "type": "Entity", "regime": "SDNT", "id": "10001"}, {"name": "INVERSIONES MINERAS H.D. EMPRESA UNIPERSONAL", "type": "Entity", "regime": "SDNTK", "id": "12440"}, {"name": "KHURAN", "type": "Vessel", "regime": "IRAN] [NPWMD] [IFSR", "id": "25355"}, {"name": "KUJUNDZIC, Predrag", "type": "Individual", "regime": "BALKANS", "id": "8118"}, {"name": "KURDOS", "type": "Vessel", "regime": "IRAN-EO13902", "id": "56549"}, {"name": "LADRILLERA LA CANDELARIA LTDA.", "type": "Entity", "regime": "SDNT", "id": "7292"}, {"name": "MIRA E.U.", "type": "Entity", "regime": "SDNT", "id": "7593"}, {"name": "MOLANO TORRES, Deysi Yamile", "type": "Individual", "regime": "SDNTK", "id": "12416"}, {"name": "MONTOYA LUNA E HIJOS Y CIA. S.C.S.", "type": "Entity", "regime": "SDNT", "id": "7293"}, {"name": "MORINA, Xhavit", "type": "Individual", "regime": "BALKANS", "id": "7745"}, {"name": "NALETILIC, Mladen", "type": "Individual", "regime": "BALKANS", "id": "7753"}, {"name": "OCCIDENTAL DE PAPELES LTDA.", "type": "Entity", "regime": "SDNT", "id": "7595"}, {"name": "OQUIST KELLEY, Paul Herbert", "type": "Individual", "regime": "NICARAGUA", "id": "29670"}, {"name": "ORGANIZACION LUIS HERNANDO GOMEZ BUSTAMANTE Y CIA S.C.S.", "type": "Entity", "regime": "SDNT", "id": "7294"}, {"name": "PAVKOVIC, Nebojsa", "type": "Individual", "regime": "BALKANS", "id": "7766"}, {"name": "PENA MENDOZA, Sergio", "type": "Individual", "regime": "SDNTK", "id": "11920"}, {"name": "REYES ENRIQUEZ, Luis", "type": "Individual", "regime": "SDNTK", "id": "11948"}, {"name": "RODRIGUEZ OLIVERA, Miguel", "type": "Individual", "regime": "SDNTK", "id": "12487"}, {"name": "RUIZ CASTANO, Maria Helena", "type": "Individual", "regime": "SDNT", "id": "7316"}, {"name": "TODOBOLSAS Y COLSOBRES", "type": "Entity", "regime": "SDNT", "id": "7631"}, {"name": "TORRES FELIX, Manuel", "type": "Individual", "regime": "SDNTK", "id": "12751"}, {"name": "UNIDAS S.A.", "type": "Entity", "regime": "SDNT", "id": "7600"}, {"name": "URANUS", "type": "Vessel", "regime": "IRAN-EO13902", "id": "54799"}, {"name": "VISCAYA LTDA.", "type": "Entity", "regime": "SDNT", "id": "7295"}, {"name": "ZARIC, Simo", "type": "Individual", "regime": "BALKANS", "id": "7814"}]}, {"seen": "2026-12-03T12:18:04.773503+00:00", "list_date": "", "added_count": 1, "removed_count": 0, "amended": 0, "added": [{"name": "BUTT, Omer Farooq", "type": "Individual", "regime": "IRAN-EO13902", "id": "59177"}], "removed": []}, {"seen": "2026-11-23T21:54:03.100377+00:00", "list_date": "", "added_count": 34, "removed_count": 0, "amended": 0, "added": [{"name": "ABBASI, Mohammad Hossein", "type": "Individual", "regime": "IRAN-EO13902", "id": "59233"}, {"name": "AKHLAGHI, Mahmoud", "type": "Individual", "regime": "IRAN-EO13902", "id": "59231"}, {"name": "ALAM AL SAHRA BUILDING MATERIALS TRADING CO. L.L.C", "type": "Entity", "regime": "IRAN-EO13902", "id": "59183"}, {"name": "ARABNEJAD, Mojtaba", "type": "Individual", "regime": "SDGT] [IFSR", "id": "59250"}, {"name": "BAVAND, Mohammad Javad", "type": "Individual", "regime": "IRAN-EO13902", "id": "59251"}, {"name": "BERKELEY TRADING LLC", "type": "Entity", "regime": "IRAN-EO13902", "id": "59184"}, {"name": "BOGAZICI GUMRUKLEME ITHALAT IHRACAT TURIZM PETROL URUNLERI SANAYI VE TICARET LIMITED SIRKETI", "type": "Entity", "regime": "IRAN-EO13902", "id": "59127"}, {"name": "DEXTEROUS GLOBAL DMCC", "type": "Entity", "regime": "IRAN-EO13902", "id": "59119"}, {"name": "EWAN AL MADEENA GENERAL TRADING LLC", "type": "Entity", "regime": "IRAN-EO13902", "id": "59118"}, {"name": "FASHKI, Farzad", "type": "Individual", "regime": "IRAN-EO13902", "id": "59126"}, {"name": "FASHKI, Mina", "type": "Individual", "regime": "IRAN-EO13902", "id": "59125"}, {"name": "FAZLJU, Parviz", "type": "Individual", "regime": "IRAN-EO13902", "id": "59232"}, {"name": "GESPL INTERNATIONAL GENERAL TRADING LLC", "type": "Entity", "regime": "IRAN-EO13902", "id": "59121"}, {"name": "GRAND TARGET HEAVY EQUIPMENT AND MACHINERY SPARE PARTS TRADING L.L.C", "type": "Entity", "regime": "IRAN-EO13902", "id": "59111"}, {"name": "GRANDEZ TRADING LIMITED", "type": "Entity", "regime": "IRAN-EO13902", "id": "59128"}, {"name": "H N B TRADING CO LLC", "type": "Entity", "regime": "SDGT] [IFSR", "id": "59110"}, {"name": "HEMMATI, Valiollah", "type": "Individual", "regime": "IRAN-EO13902", "id": "59123"}, {"name": "HEMRAJ TRADING L.L.C", "type": "Entity", "regime": "IRAN-EO13902", "id": "59114"}, {"name": "INTEGRAL PETRO ENERGY TRADING LLC", "type": "Entity", "regime": "IRAN-EO13902", "id": "59185"}, {"name": "IRAN CENTER FOR EXCHANGE OF CURRENCY AND GOLD", "type": "Entity", "regime": "IRAN-EO13902", "id": "59187"}, {"name": "JALALI, Sayyed Mohammad", "type": "Individual", "regime": "IRAN-EO13902", "id": "59124"}, {"name": "KALHOR, Ali", "type": "Individual", "regime": "IRAN-EO13902", "id": "59120"}, {"name": "KHORE AL HILAL GOODS WHOLESALERS TRADING LLC", "type": "Entity", "regime": "IRAN-EO13902", "id": "59130"}, {"name": "MEETHALE RAW MATERIALS TRADING COMPANY LLC", "type": "Entity", "regime": "IRAN-EO13902", "id": "59122"}, {"name": "MELLAT EXCHANGE COMPANY", "type": "Entity", "regime": "IRAN-EO13902", "id": "59230"}, {"name": "MINA FASHKI AND PARTNERS EXCHANGE COMPANY", "type": "Entity", "regime": "IRAN-EO13902", "id": "59116"}, {"name": "NORDIC INTERNATIONAL TRADING LLC", "type": "Entity", "regime": "IRAN-EO13902", "id": "59180"}, {"name": "OGA GLOBAL GENERAL TRADING L.L.C", "type": "Entity", "regime": "IRAN-EO13902", "id": "59117"}, {"name": "RAHBAR BAZARGANI NESIM BAHARAN QESHM COMPANY", "type": "Entity", "regime": "IRAN-EO13902", "id": "59113"}, {"name": "RECAZ STAR GENERAL TRADING LLC", "type": "Entity", "regime": "IRAN-EO13902", "id": "59112"}, {"name": "ROBUST TRADING LLC", "type": "Entity", "regime": "IRAN-EO13871", "id": "59186"}, {"name": "ROYAH ALTAHABIA TRADING L.L.C", "type": "Entity", "regime": "IRAN-EO13902", "id": "59178"}, {"name": "SERVATI, Mohammadhossein", "type": "Individual", "regime": "SDGT] [IFSR", "id": "59253"}, {"name": "TAJ, Majid", "type": "Individual", "regime": "IRAN-EO13902", "id": "59252"}], "removed": []}, {"seen": "2026-11-19T18:52:27.592076+00:00", "list_date": "", "added_count": 24, "removed_count": 0, "amended": 0, "added": [{"name": "BEI FANG BO LIN CONSTRUCTION DECORATION CO., LTD.", "type": "Entity", "regime": "CYBER4", "id": "58871"}, {"name": "COFFEN, Marco Francis", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "58805"}, {"name": "COMANCHERO OUTLAW MOTORCYCLE GANG", "type": "Entity", "regime": "ILLICIT-DRUGS-EO14059", "id": "58804"}, {"name": "COMMISSO, Francesco", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "58793"}, {"name": "COMMISSO, Rocco Remo", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "58794"}, {"name": "DEMARIA, Vincenzo", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "58796"}, {"name": "FIGLIOMENI, Angelo", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "58791"}, {"name": "FIGLIOMENI, Cosimo", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "58792"}, {"name": "FRATELLI VESCIO FUNERAL HOMES LTD.", "type": "Entity", "regime": "ILLICIT-DRUGS-EO14059", "id": "58797"}, {"name": "MEEHAN, Allan John Norman", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "58807"}, {"name": "NAUFAHU, Pasilika", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "58808"}, {"name": "NAUFAHU, Vetekina", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "58809"}, {"name": "ONE, Saw A", "type": "Individual", "regime": "CYBER4", "id": "58851"}, {"name": "PHANTOM LIMOUSINE SERVICES INC.", "type": "Entity", "regime": "ILLICIT-DRUGS-EO14059", "id": "58803"}, {"name": "VARELA VILLAR, Alexandre", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "58806"}, {"name": "VESCIO FUNERAL HOME MAPLE INC.", "type": "Entity", "regime": "ILLICIT-DRUGS-EO14059", "id": "58799"}, {"name": "VESCIO FUNERAL HOMES INC.", "type": "Entity", "regime": "ILLICIT-DRUGS-EO14059", "id": "58798"}, {"name": "VESCIO JR., Luigi", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "58801"}, {"name": "VESCIO SR., Luigi", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "58795"}, {"name": "VESCIO, Laura", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "58802"}, {"name": "VESCIO, Rose", "type": "Individual", "regime": "ILLICIT-DRUGS-EO14059", "id": "58800"}, {"name": "WAH, Saw Shwe", "type": "Individual", "regime": "CYBER4", "id": "58850"}, {"name": "ZHAO, Hui", "type": "Individual", "regime": "CYBER4", "id": "58870"}, {"name": "ZHZ INVESTMENT CONSULTING CO., LTD.", "type": "Entity", "regime": "CYBER4", "id": "58872"}], "removed": []}, {"seen": "2026-11-18T18:39:42.790507+00:00", "list_date": "", "added_count": 6, "removed_count": 0, "amended": 0, "added": [{"name": "CHOUMAN, Afif Abdel Rida", "type": "Individual", "regime": "SDGT", "id": "59189"}, {"name": "GOLD GLOBAL COMPANY", "type": "Entity", "regime": "SDGT", "id": "59175"}, {"name": "KHECHEN, Hassan", "type": "Individual", "regime": "SDGT", "id": "59173"}, {"name": "KHECHEN, Ibrahim", "type": "Individual", "regime": "SDGT", "id": "59174"}, {"name": "SANKARI GOLD KUYUMCULUK TICARET LIMITED SIRKETI", "type": "Entity", "regime": "SDGT", "id": "59176"}, {"name": "WA TA'AWANU ASSOCIATION", "type": "Entity", "regime": "SDGT", "id": "59188"}], "removed": []}], "checked": "2026-12-18T16:04:09.081903+00:00", "source": "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.CSV", "search": "https://sanctionssearch.ofac.treas.gov/", "note": "Relevant to US-dollar business and correspondent banking."}], "resources": [{"group": "Turks & Caicos", "links": [{"name": "TCI Financial Services Commission", "url": "https://www.tcifsc.tc"}, {"name": "FSC guideline: appointment of COs and MLROs", "url": "https://tcifsc.tc/assets/documents/guldeline-for-appointment-of-cos-and-mlros-amended-january-19-2015-20240517004516.pdf"}, {"name": "Financial Intelligence Agency Ordinance (Cap. 3.20)", "url": "https://www.tcifsc.tc/assets/documents/03.20-financial-intelligence-agency-ordinance-1-20240516225529.pdf"}]}, {"group": "Lists and screening", "links": [{"name": "FATF high-risk and monitored jurisdictions", "url": "https://www.fatf-gafi.org/en/topics/high-risk-and-other-monitored-jurisdictions.html"}, {"name": "UK Sanctions List (FCDO)", "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"}, {"name": "OFAC Sanctions List Search", "url": "https://sanctionssearch.ofac.treas.gov/"}, {"name": "UN Security Council Consolidated List", "url": "https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list"}, {"name": "EU Sanctions Map", "url": "https://www.sanctionsmap.eu/"}, {"name": "Basel AML Index", "url": "https://index.baselgovernance.org/"}, {"name": "Transparency International CPI", "url": "https://www.transparency.org/en/cpi"}]}, {"group": "Standards and guidance", "links": [{"name": "FATF Recommendations", "url": "https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html"}, {"name": "FATF publications", "url": "https://www.fatf-gafi.org/en/publications.html"}, {"name": "CFATF", "url": "https://www.cfatf-gafic.org"}, {"name": "Egmont Group", "url": "https://egmontgroup.org"}, {"name": "Wolfsberg Group", "url": "https://wolfsberg-group.org"}]}], "calendar": [{"date": "2027-02-01", "title": "FATF February 2027 Plenary (dates TBC)", "detail": "FATF has not yet announced the dates. Plenaries are held each February, June and October; check fatf-gafi.org/en/calendars/events.html.", "tag": "FATF"}], "checklist": ["Review sanctions updates (UK OFSI / UK Sanctions List, OFAC, UN) and re-screen if lists changed", "Clear overnight screening and transaction-monitoring alerts", "Review internal suspicious activity reports received; decide on onward SARs to the FIA", "Check FATF / CFATF news and any changes to high-risk jurisdictions", "Follow up open FIA requests, production orders and consent matters", "Check outstanding EDD reviews and periodic KYC refreshes due", "Note anything for the MLRO log / Board report"]};
+
+// Offline support when installed to the Home Screen (needs http(s), not file://).
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+// ---------- helpers ----------
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "href") {
+      if (/^https?:\/\//i.test(v)) { el.href = v; el.target = "_blank"; el.rel = "noopener noreferrer"; }
+      else if (v.startsWith("#")) el.href = v;
+    }
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : String(k));
+  return el;
+}
+function svg(markup, size) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", size || 16); s.setAttribute("height", size || 16);
+  s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "2");
+  s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true");
+  s.innerHTML = markup; return s;
+}
+const ICONS = {
+  shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>',
+  news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>',
+  check: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+};
+const cardHead = (icon, title, right) => h("div", { class: "card-h" },
+  h("div", { class: "ttl" }, h("span", { class: "ic" }, svg(ICONS[icon], 15)), h("h2", {}, title)), right || null);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const DAY = 86400000;
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const parseDay = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const daysUntil = s => Math.round((parseDay(s) - startOfToday()) / DAY);
+const fmtDate = (s, opts) => parseDay(s).toLocaleDateString(undefined, opts || { day: "numeric", month: "short", year: "numeric" });
+function ago(iso) {
+  if (!iso) return "";
+  const mins = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (mins < 60) return `${Math.max(mins, 1)}m ago`;
+  if (mins < 1440) return `${Math.round(mins / 60)}h ago`;
+  const d = Math.round(mins / 1440);
+  return d < 14 ? `${d}d ago` : new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
+function fmtMonths(n) {
+  if (n == null) return "";
+  if (n < 12) return `${n} mo`;
+  const y = Math.floor(n / 12), m = n % 12;
+  return m ? `${y}y ${m}m` : `${y}y`;
+}
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+function burst(x, y) {
+  if (REDUCED) return;
+  const cols = ["#8b9cff", "#5ee7df", "#f0abfc", "#5fe3a1", "#ffc76b"];
+  for (let i = 0; i < 26; i++) {
+    const a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 90;
+    const p = h("i", { class: "burst" });
+    p.style.cssText = `left:${x}px;top:${y}px;background:${cols[i % cols.length]};--bx:${Math.cos(a) * r}px;--by:${Math.sin(a) * r - 30}px;--br:${Math.random() * 540}deg`;
+    document.body.append(p); setTimeout(() => p.remove(), 1000);
+  }
+}
+
+// ---------- theme ----------
+(function theme() {
+  const saved = store.get("theme", null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const isDark = () => document.documentElement.dataset.theme
+    ? document.documentElement.dataset.theme === "dark"
+    : !matchMedia("(prefers-color-scheme: light)").matches;
+  const sync = () => { meta.content = isDark() ? "#07080d" : "#f6f7fb"; };
+  sync();
+  document.getElementById("theme").onclick = () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    store.set("theme", next); sync();
+  };
+})();
+
+// "New since last visit": remember when the brief was last opened (per browser).
+const lastVisit = store.get("lastVisit", null);
+store.set("lastVisit", new Date().toISOString());
+
+const app = document.getElementById("app");
+const F = DATA.fatf;
+const SECTIONS = [];   // for the nav and command palette: [id, label, icon]
+
+// ---------- hero ----------
+(function hero() {
+  const hr = new Date().getHours();
+  document.getElementById("greet").textContent = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
+  document.getElementById("today").textContent = new Date().toLocaleDateString(undefined,
+    { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  document.getElementById("generated").textContent = "Updated " + new Date(DATA.generated).toLocaleString(undefined,
+    { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const clock = document.getElementById("clock");
+  const tick = () => { clock.textContent = new Date().toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }); };
+  tick(); setInterval(tick, 15000);
+
+  // One-sentence summary of what needs attention today.
+  const all = DATA.sections.flatMap(s => s.feeds.flatMap(f => f.items));
+  const fresh = lastVisit ? all.filter(i => i.date && new Date(i.date) > new Date(lastVisit)).length : 0;
+  const rescreen = (DATA.sanctions || []).filter(l => (l.events || []).some(e => (Date.now() - new Date(e.seen)) / DAY <= 2 && e.added_count));
+  const st = DATA.fatf_status;
+  const bits = [];
+  if (st.newer && st.newer.length) bits.push(h("b", {}, "FATF has a new statement to review"));
+  if (rescreen.length) bits.push(h("b", {}, `new designations on the ${rescreen.map(l => l.label).join(" and ")}: re-screen customers`));
+  if (fresh) bits.push(`${plural(fresh, "new story")} since your last visit`);
+  const lede = document.getElementById("lede");
+  if (bits.length) lede.append("Today: ", ...bits.flatMap((b, i) => [i ? (i === bits.length - 1 ? " and " : ", ") : "", b]), ".");
+  else lede.append(`${F.black_list.length} black-listed and ${F.grey_list.length} grey-listed jurisdictions as of the ${F.as_of_label}. Nothing urgent flagged this morning.`);
+})();
+
+// ---------- banners ----------
+(function banners() {
+  const st = DATA.fatf_status;
+  if (st.newer && st.newer.length) {
+    app.append(h("div", { class: "banner warn reveal", role: "alert" },
+      h("b", {}, "New FATF statement published. "),
+      "fatf-gafi.org has a newer list than this dashboard (", F.as_of_label, "). Review: ",
+      ...st.newer.map((p, i) => [i ? ", " : "", h("a", { href: p.url },
+        p.kind === "call-for-action" ? "Black list" : "Grey list", " ", new Date(p.year, p.month - 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }))]),
+      ". Then update data/fatf_lists.json."));
+  } else if (st.plenary_passed) {
+    const np = F.next_plenary;
+    app.append(h("div", { class: "banner warn reveal", role: "alert" },
+      h("b", {}, "FATF has published new lists. "),
+      `The plenary ended on ${fmtDate(np.end || np.start)}, but the lists below are still from the ${F.as_of_label}. Check `,
+      h("a", { href: F.sources.topic_page }, "fatf-gafi.org"), ", then update data/fatf_lists.json."));
+  }
+  const np = F.next_plenary;
+  if (np && np.start) {
+    const toStart = daysUntil(np.start), toEnd = daysUntil(np.end || np.start);
+    if (toStart <= 14 && toEnd >= 0) {
+      const when = toStart > 0 ? `starts in ${toStart} day${toStart === 1 ? "" : "s"}` : "is in session now";
+      app.append(h("div", { class: "banner info reveal" },
+        h("b", {}, `FATF Plenary ${when}`), ` (${fmtDate(np.start, { day: "numeric", month: "short" })}–${fmtDate(np.end || np.start)}, ${np.location}). `,
+        np.note || ""));
+    }
+  }
+})();
+
+// ---------- bento tiles ----------
+(function tiles() {
+  const watchHits = DATA.sections.flatMap(s => s.feeds.flatMap(f => f.items)).filter(i => i.watch && i.watch.length).length;
+  const np = F.next_plenary;
+  const dPlen = np && np.start ? daysUntil(np.start) : null;
+  const lastChange = F.history[0];
+  const tile = (n, k, color, l, foot, extra) => h("div", { class: "tile reveal" },
+    h("div", { class: "k" }, h("span", { class: "dot", style: `background:${color};box-shadow:0 0 10px ${color}` }), k),
+    h("div", { class: "n mono", "data-count": typeof n === "number" ? n : null }, typeof n === "number" ? "0" : n),
+    l ? h("div", { class: "l" }, l) : null, foot ? h("div", { class: "foot" }, foot) : null,
+    h("span", { class: "spark", style: `background:${color}` }), extra || null);
+
+  // Plenary countdown ring: fills as the plenary approaches (over a ~4-month cycle).
+  let plen;
+  if (dPlen == null) {
+    plen = tile("TBC", "Next FATF plenary", "var(--accent)", np && np.label ? np.label : "", "Dates not yet announced");
+  } else {
+    const live = dPlen <= 0 && daysUntil(np.end || np.start) >= 0;
+    const done = dPlen <= 0 && !live;
+    const pct = dPlen > 0 ? Math.max(.04, 1 - dPlen / 120) : 1;
+    const C = 2 * Math.PI * 42;
+    const ring = h("div", { class: "ring" });
+    ring.innerHTML = `<svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="42" fill="none" stroke-width="8"/>
+      <circle class="bar-c" cx="50" cy="50" r="42" fill="none" stroke-width="8" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-offset="${C * (1 - pct)}"/></svg>`;
+    ring.append(h("div", { class: "mid" }, h("div", {},
+      h("b", { class: "mono", "data-count": dPlen > 0 ? dPlen : null }, dPlen > 0 ? "0" : live ? "Now" : "Done"),
+      h("small", {}, dPlen > 0 ? "days" : "plenary"))));
+    plen = h("div", { class: "tile ring-tile reveal" }, ring,
+      h("div", {}, h("div", { class: "k" }, "Next FATF plenary"),
+        h("div", { class: "l", style: "font-weight:600;font-size:15px;margin-top:4px" }, np.location || np.label || ""),
+        h("div", { class: "foot" }, fmtDate(np.start), np.end ? ` – ${fmtDate(np.end, { day: "numeric", month: "short" })}` : "")),
+      h("span", { class: "spark", style: "background:var(--accent)" }));
+  }
+  app.append(h("div", { class: "bento", id: "overview" },
+    tile(F.black_list.length, "Black list", "var(--red)", "Call for action", F.black_list.map(c => c.iso).join(" · ")),
+    tile(F.grey_list.length, "Grey list", "var(--grey)", "Increased monitoring",
+      lastChange ? `+${lastChange.added.length} / −${lastChange.removed.length} at ${lastChange.label}` : null),
+    plen,
+    tile(watchHits, "Watch-term stories", "var(--accent2)", "TCI, Caribbean, OTs…", "Across all news sources")));
+  SECTIONS.push(["overview", "Overview", "sun"]);
+})();
+
+// ---------- sanctions list changes ----------
+(function sanctions() {
+  const lists = DATA.sanctions || [];
+  if (!lists.length) return;
+  const daysAgo = iso => (Date.now() - new Date(iso)) / DAY;
+  const counts = e => [e.added_count ? `+${e.added_count} added` : null, e.removed_count ? `−${e.removed_count} removed` : null,
+    e.amended ? `${e.amended} amended` : null].filter(Boolean).join(", ");
+  const entryLi = x => h("li", {}, h("b", {}, x.name || x.id), " ", h("span", { class: "sub" }, [x.type, x.regime].filter(Boolean).join(" · ")));
+  const box = l => {
+    const recent = (l.events || []).filter(e => daysAgo(e.seen) <= 7);
+    const fresh = recent.find(e => daysAgo(e.seen) <= 2 && e.added_count);
+    return h("div", { class: "slist" },
+      h("div", { class: "slist-h" },
+        h("b", {}, l.label, " ", fresh ? h("span", { class: "pill red pulse" }, "RE-SCREEN") : null),
+        h("span", { class: "sub" }, l.list_date ? `list dated ${l.list_date}` : "")),
+      l.count ? h("div", { class: "big-n mono" }, h("span", { "data-count": l.count }, "0"), h("span", { class: "sub", style: "font-family:inherit;font-size:13px;letter-spacing:0" }, " designations")) : null,
+      h("div", { class: "sub", style: "margin:4px 0 10px" }, l.note, " ",
+        h("a", { href: l.search }, "Search"), " · ", h("a", { href: l.source }, "Download")),
+      l.error ? h("div", { class: "err" }, "Could not check today: ", l.error,
+        l.checked ? ` (last checked ${ago(l.checked)})` : "") : null,
+      l.baseline ? h("div", { class: "empty" }, "Tracking started today. Changes will show from the next update.") : null,
+      !l.error && !l.baseline && !recent.length ? h("div", {}, h("span", { class: "pill ok" }, "NO CHANGES"), " in the last 7 days") : null,
+      (l.events || []).slice(0, 6).map((e, i) => h("details", { open: i === 0 && daysAgo(e.seen) <= 2 },
+        h("summary", {}, h("b", {}, new Date(e.seen).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })), h("span", { class: "sub" }, counts(e))),
+        e.added.length ? [h("div", { class: "sub", style: "margin-top:6px" }, "Added"), h("ul", {}, e.added.map(entryLi))] : null,
+        e.added_count > e.added.length ? h("div", { class: "sub" }, `…and ${e.added_count - e.added.length} more`) : null,
+        e.removed.length ? [h("div", { class: "sub", style: "margin-top:6px" }, "Removed"), h("ul", {}, e.removed.map(entryLi))] : null,
+        e.removed_count > e.removed.length ? h("div", { class: "sub" }, `…and ${e.removed_count - e.removed.length} more`) : null,
+        e.amended ? h("div", { class: "sub", style: "margin-top:6px" }, `${e.amended} existing designations amended (details in the official list).`) : null)));
+  };
+  app.append(h("section", { class: "card span-12 reveal", id: "sanctions" },
+    cardHead("shield", "Sanctions list changes", h("span", { class: "sub" }, "Downloaded every morning and compared with the previous day's")),
+    h("div", { class: "sgrid" }, lists.map(box))));
+  SECTIONS.push(["sanctions", "Sanctions", "shield"]);
+})();
+
+// ---------- country lookup ----------
+const lookupInput = h("input", { type: "search", placeholder: "Type a country, e.g. Haiti, Panama, BVI…", "aria-label": "Country lookup" });
+(function lookup() {
+  const removed = new Map();
+  for (const ch of F.history) for (const c of ch.removed) if (!removed.has(norm(c))) removed.set(norm(c), ch.label);
+  const all = [
+    ...F.black_list.map(c => ({ ...c, list: "black" })),
+    ...F.grey_list.map(c => ({ ...c, list: "grey" })),
+  ];
+  const aliases = { "north korea": "democratic people s republic of korea", "dprk": "democratic people s republic of korea",
+    "drc": "democratic republic of the congo", "congo": "democratic republic of the congo", "laos": "lao pdr",
+    "bvi": "virgin islands uk", "british virgin islands": "virgin islands uk", "burma": "myanmar",
+    "ivory coast": "cote d ivoire", "viet nam": "vietnam", "bosnia": "bosnia and herzegovina", "png": "papua new guinea" };
+  const out = h("div", { id: "lookup-result" });
+  const input = lookupInput;
+  input.addEventListener("input", () => {
+    out.replaceChildren();
+    let q = norm(input.value);
+    if (q.length < 2) return;
+    q = aliases[q] || q;
+    const hits = all.filter(c => norm(c.country).includes(q) || c.iso.toLowerCase() === q);
+    const name = hits.length ? null : input.value.trim();
+    for (const c of hits) {
+      out.append(h("div", {},
+        h("span", { class: "pill " + (c.list === "black" ? "red" : "grey") }, c.list === "black" ? "BLACK LIST" : "GREY LIST"), " ",
+        h("b", {}, c.country), " ",
+        c.list === "black" ? `FATF call for action: ${c.measure}.` : `Under FATF increased monitoring since ${c.listed_since}. Apply a risk-based approach and consider EDD.`,
+        c.watch ? h("div", { class: "sub" }, c.watch) : null));
+    }
+    for (const [k, label] of removed) if (k.includes(q) && !hits.some(c => norm(c.country) === k))
+      out.append(h("div", {}, h("span", { class: "pill ok" }, "REMOVED"), " Removed from the grey list at the ", label, "."));
+    if (!out.childNodes.length) out.append(h("div", {}, h("span", { class: "pill ok" }, "NOT LISTED"),
+      ` ${name} is not on the FATF black or grey list as of ${fmtDate(F.as_of)}.`));
+    const term = encodeURIComponent(input.value.trim());
+    out.append(h("div", { class: "sub" }, "Also check: ",
+      h("a", { href: "https://www.sanctionsmap.eu/" }, "EU Sanctions Map"), " · ",
+      h("a", { href: "https://sanctionssearch.ofac.treas.gov/" }, "OFAC search"), " · ",
+      h("a", { href: "https://www.gov.uk/government/publications/the-uk-sanctions-list" }, "UK Sanctions List"), " · ",
+      h("a", { href: `https://news.google.com/search?q=${term}%20money%20laundering` }, "news")));
+  });
+  app.append(h("section", { class: "card span-12 reveal", id: "lookup" },
+    cardHead("globe", "Country risk lookup", h("span", { class: "sub" }, "FATF status plus sanctions search links")),
+    h("div", { class: "bigsearch" }, svg(ICONS.search, 18), input), out));
+  SECTIONS.push(["lookup", "Country lookup", "globe"]);
+})();
+
+// ---------- FATF lists ----------
+(function lists() {
+  const lastAdded = new Set((F.history[0] || { added: [] }).added);
+  const maxM = Math.max(1, ...F.grey_list.map(c => c.months_listed || 0));
+  const rows = [...F.grey_list].sort((a, b) => a.country.localeCompare(b.country)).map(c =>
+    h("tr", {},
+      h("td", {}, h("b", { style: "font-weight:600" }, c.country), " ", lastAdded.has(c.country) ? h("span", { class: "pill red" }, "NEW") : null,
+        c.watch ? h("div", { class: "sub" }, c.watch) : null),
+      h("td", { class: "num" }, c.listed_since),
+      h("td", { class: "num" }, fmtMonths(c.months_listed)),
+      h("td", { style: "width:28%" }, h("div", { class: "meter", title: fmtMonths(c.months_listed) }, h("i", { "data-w": ((c.months_listed || 0) / maxM * 100).toFixed(1) + "%" })))));
+  app.append(h("section", { class: "card span-8 reveal", id: "grey" },
+    cardHead("list", "FATF grey list", h("span", { class: "sub" }, `As of ${F.as_of_label} · `, h("a", { href: F.sources.grey_list }, "Official statement"))),
+    h("div", { class: "sub", style: "margin:-6px 0 10px" }, "Jurisdictions under increased monitoring. The bar shows how long each has been listed."),
+    h("div", { class: "scroll" }, h("table", {},
+      h("thead", {}, h("tr", {}, h("th", {}, "Jurisdiction"), h("th", {}, "Listed since"), h("th", {}, "On list"), h("th", {}, ""))),
+      h("tbody", {}, rows)))));
+
+  app.append(h("section", { class: "card span-4 reveal", id: "black", style: "--d:120ms" },
+    cardHead("ban", "FATF black list"),
+    h("div", { class: "sub", style: "margin:-6px 0 12px" }, "High-risk jurisdictions subject to a call for action. ",
+      h("a", { href: F.sources.black_list }, "Official statement")),
+    h("div", { class: "blacklist" }, F.black_list.map(c => h("div", {}, h("span", {}, c.country), h("span", { class: "pill grey" }, c.measure)))),
+    h("h3", {}, "Recent changes"),
+    F.history.map(ch => h("div", { class: "change" }, h("b", {}, ch.label),
+      ch.added.length ? h("div", {}, h("span", { class: "pill red" }, "ADDED"), " ", ch.added.join(", ")) : null,
+      ch.removed.length ? h("div", {}, h("span", { class: "pill ok" }, "REMOVED"), " ", ch.removed.join(", ")) : null)),
+    h("h3", {}, "Related lists"),
+    F.other_lists.map(o => h("div", { class: "change" }, h("a", { href: o.url }, o.name), h("div", { class: "sub" }, o.note)))));
+  SECTIONS.push(["grey", "Grey list", "list"], ["black", "Black list", "ban"]);
+})();
+
+// ---------- news ----------
+const newsApi = {};
+(function news() {
+  const card = h("section", { class: "card span-8 reveal", id: "news" });
+  const body = h("div");
+  let active = store.get("newsTab", "all");
+  if (active !== "all" && !DATA.sections.some(s => s.id === active)) active = "all";
+  let watchOnly = store.get("watchOnly", false), query = "";
+  const tabs = h("div", { class: "tabs", role: "group", "aria-label": "News section" });
+  const tabBtn = (id, label) => h("button", { "aria-pressed": String(active === id), onclick: () => { active = id; store.set("newsTab", id); draw(); } }, label);
+  const search = h("input", { type: "search", placeholder: "Filter headlines…", "aria-label": "Filter headlines",
+    oninput: e => { query = norm(e.target.value); draw(); } });
+  const watchBox = h("input", { type: "checkbox", class: "switch", onchange: e => { watchOnly = e.target.checked; store.set("watchOnly", watchOnly); draw(); } });
+  watchBox.checked = watchOnly;
+  newsApi.search = q => { active = "all"; search.value = q; query = norm(q); draw(); };
+
+  function itemEl(i, n) {
+    const isNew = lastVisit && i.date && new Date(i.date) > new Date(lastVisit);
+    return h("div", { class: "item", style: `animation-delay:${Math.min(n, 10) * 30}ms` },
+      h("a", { class: "t", href: i.link }, i.title),
+      h("div", { class: "meta" },
+        isNew ? h("span", { class: "pill new" }, "NEW") : null,
+        i.source ? h("span", {}, i.source) : null,
+        i.date ? h("span", { title: new Date(i.date).toLocaleString() }, ago(i.date)) : null,
+        ...(i.watch || []).slice(0, 3).map(w => h("span", { class: "pill watch" }, w))),
+      i.summary ? h("div", { class: "sum" }, i.summary) : null);
+  }
+  function draw() {
+    tabs.replaceChildren(tabBtn("all", "All"), ...DATA.sections.map(s => tabBtn(s.id, s.title)));
+    body.replaceChildren();
+    let n = 0;
+    const secs = DATA.sections.filter(s => active === "all" || s.id === active);
+    if (!DATA.sections.length) body.append(h("div", { class: "empty" }, "News was not fetched (offline mode or no network)."));
+    for (const s of secs) {
+      if (active === "all") body.append(h("h3", {}, s.title));
+      for (const f of s.feeds) {
+        const items = f.items.filter(i => (!watchOnly || (i.watch && i.watch.length)) && (!query || norm(i.title + " " + i.summary).includes(query)));
+        if ((watchOnly || query) && !items.length) continue;
+        body.append(h("div", { class: "feed" },
+          h("div", { class: "feed-h" }, h("b", {}, f.name),
+            f.stale_since ? h("span", { class: "sub" }, "cached ", ago(f.stale_since)) : null),
+          f.error && !f.items.length ? h("div", { class: "err" }, "Source unavailable right now. ", h("a", { href: f.url }, "Open feed")) : null,
+          !f.error && !items.length ? h("div", { class: "empty" }, "Nothing recent.") : null,
+          (active === "all" ? items.slice(0, 5) : items).map(i => itemEl(i, n++))));
+      }
+    }
+    if (!body.childNodes.length) body.append(h("div", { class: "empty" }, "No headlines match."));
+  }
+  card.append(cardHead("news", "What's new in AML, sanctions and the region"),
+    h("div", { class: "toolbar" }, tabs),
+    h("div", { class: "toolbar" }, search, h("label", { class: "chk" }, watchBox, "Watch terms only")),
+    body);
+  draw();
+  app.append(card);
+  SECTIONS.push(["news", "News", "news"]);
+})();
+
+// ---------- right column: checklist + calendar ----------
+(function side() {
+  const col = h("div", { class: "span-4", style: "display:grid;gap:16px;align-content:start" });
+
+  const key = "checklist:" + new Date().toDateString();
+  const done = new Set(store.get(key, []));
+  const extra = store.get("checklist:extra", []);
+  const list = h("ul", { class: "plain check" });
+  const progress = h("div", { class: "sub" });
+  const bar = h("i");
+  function drawList() {
+    list.replaceChildren(...[...DATA.checklist, ...extra].map((text, idx) => {
+      const li = h("li", { class: done.has(text) ? "done" : null });
+      const box = h("input", { type: "checkbox", "aria-label": text, onchange: e => {
+        e.target.checked ? done.add(text) : done.delete(text);
+        store.set(key, [...done]); li.className = e.target.checked ? "done" : "";
+        if (updateProgress() && e.target.checked) {
+          const r = e.target.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2);
+          toast("Morning routine complete. Nice work.");
+        }
+      } });
+      box.checked = done.has(text);
+      const kids = [box, h("span", {}, text)];
+      if (idx >= DATA.checklist.length) kids.push(h("button", { class: "btn x", title: "Remove", "aria-label": "Remove task",
+        onclick: () => { extra.splice(idx - DATA.checklist.length, 1); store.set("checklist:extra", extra); drawList(); } }, "×"));
+      li.append(...kids);
+      return li;
+    }));
+    updateProgress();
+  }
+  function updateProgress() {
+    const all = [...DATA.checklist, ...extra];
+    const n = all.filter(t => done.has(t)).length;
+    const complete = all.length > 0 && n === all.length;
+    progress.replaceChildren(complete ? h("span", { class: "alldone" }, "All done for today") : `${n} of ${all.length} done`);
+    bar.style.width = all.length ? (n / all.length * 100) + "%" : "0";
+    return complete;
+  }
+  const add = h("input", { type: "text", placeholder: "Add your own task and press Enter", style: "margin-top:12px",
+    onkeydown: e => { if (e.key === "Enter" && e.target.value.trim()) { extra.push(e.target.value.trim()); store.set("checklist:extra", extra); e.target.value = ""; drawList(); } } });
+  drawList();
+  col.append(h("section", { class: "card reveal", id: "routine", style: "--d:120ms" },
+    cardHead("check", "Today's routine", progress), h("div", { class: "progress" }, bar), list, add));
+
+  const events = [...DATA.calendar].sort((a, b) => a.date.localeCompare(b.date))
+    .filter(e => daysUntil(e.end || e.date) >= -7).slice(0, 8);
+  const firstUpcoming = events.findIndex(e => daysUntil(e.end || e.date) >= 0);
+  col.append(h("section", { class: "card reveal", id: "dates", style: "--d:200ms" }, cardHead("cal", "Key dates"),
+    events.length ? h("div", { class: "timeline" }, events.map((e, i) => {
+      const d = daysUntil(e.date);
+      const past = daysUntil(e.end || e.date) < 0;
+      return h("div", { class: "event" + (past ? " past" : "") + (i === firstUpcoming ? " soon" : "") },
+        h("div", { class: "d mono" }, fmtDate(e.date, { day: "numeric", month: "short" }),
+          h("small", {}, past ? "past" : d > 0 ? `in ${d}d` : "now")),
+        h("div", { class: "rail" }, h("i")),
+        h("div", {}, h("b", { style: "font-weight:600" }, e.title), " ", e.tag ? h("span", { class: "pill grey" }, e.tag) : null,
+          e.detail ? h("div", { class: "sub" }, e.detail) : null));
+    })) : h("div", { class: "empty" }, "No upcoming dates. Add some in data/calendar.json.")));
+  app.append(col);
+  SECTIONS.push(["routine", "Routine", "check"], ["dates", "Key dates", "cal"]);
+})();
+
+// ---------- resources ----------
+app.append(h("section", { class: "card span-12 reveal", id: "links" }, cardHead("link", "Quick links"),
+  h("div", { class: "links" }, DATA.resources.map(g => h("section", {}, h("h3", {}, g.group),
+    g.links.map(l => h("a", { href: l.url }, l.name)))))));
+SECTIONS.push(["links", "Links", "link"]);
+
+// ---------- nav ----------
+(function nav() {
+  const navEl = document.getElementById("nav");
+  const shown = ["overview", "sanctions", "lookup", "grey", "news", "routine", "dates", "links"];
+  const links = SECTIONS.filter(([id]) => shown.includes(id)).map(([id, label]) => h("a", { href: "#" + id, "data-id": id }, label));
+  navEl.append(...links);
+  const bar = document.getElementById("bar");
+  addEventListener("scroll", () => bar.classList.toggle("scrolled", scrollY > 8), { passive: true });
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => {
+      for (const e of es) if (e.isIntersecting) for (const a of links) a.classList.toggle("on", a.dataset.id === e.target.id);
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    for (const [id] of SECTIONS) { const el = document.getElementById(id); if (el) io.observe(el); }
+  }
+})();
+
+// ---------- motion: reveal on scroll, count-up numbers, meters, ring, cursor spotlight ----------
+(function motion() {
+  function countUp(el) {
+    const end = +el.dataset.count; delete el.dataset.count;
+    if (REDUCED || !end) { el.textContent = end.toLocaleString(); return; }
+    const t0 = performance.now(), dur = Math.min(1400, 600 + end * 4);
+    const step = t => {
+      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4);
+      el.textContent = Math.round(end * e).toLocaleString();
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  function play(root) {
+    root.querySelectorAll("[data-count]").forEach(countUp);
+    root.querySelectorAll(".meter i[data-w]").forEach((m, i) => setTimeout(() => { m.style.width = m.dataset.w; }, REDUCED ? 0 : i * 25));
+    root.querySelectorAll(".bar-c[data-offset]").forEach(c => requestAnimationFrame(() => { c.style.strokeDashoffset = c.dataset.offset; }));
+  }
+  const els = [...document.querySelectorAll(".reveal")];
+  // Stagger siblings that enter together (bento tiles).
+  document.querySelectorAll(".bento .tile").forEach((t, i) => t.style.setProperty("--d", i * 80 + "ms"));
+  if (!("IntersectionObserver" in window) || REDUCED) { els.forEach(e => { e.classList.add("in"); play(e); }); }
+  else {
+    const io = new IntersectionObserver(es => {
+      for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); play(e.target); io.unobserve(e.target); }
+    }, { threshold: .08, rootMargin: "0px 0px -5% 0px" });
+    els.forEach(e => io.observe(e));
+  }
+  // Cursor spotlight on cards (pointer devices only).
+  if (matchMedia("(hover: hover)").matches) {
+    document.addEventListener("pointermove", e => {
+      const c = e.target.closest && e.target.closest(".card, .tile");
+      if (!c) return;
+      const r = c.getBoundingClientRect();
+      c.style.setProperty("--mx", (e.clientX - r.left) + "px");
+      c.style.setProperty("--my", (e.clientY - r.top) + "px");
+    }, { passive: true });
+  }
+})();
+
+// ---------- command palette (Ctrl/⌘ K or /) ----------
+(function palette() {
+  const pal = document.getElementById("pal"), q = document.getElementById("pal-q"), listEl = document.getElementById("pal-list");
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  document.getElementById("kbd-hint").textContent = isMac ? "⌘ K" : "Ctrl K";
+  const countries = [...F.black_list, ...F.grey_list].map(c => c.country);
+  let items = [], sel = 0;
+  const go = id => { close(); const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" }); };
+  const lookupCountry = c => { go("lookup"); lookupInput.value = c; lookupInput.dispatchEvent(new Event("input")); setTimeout(() => lookupInput.focus({ preventScroll: true }), 400); };
+  function build(term) {
+    const t = norm(term);
+    const groups = [];
+    const secs = SECTIONS.filter(([, l]) => !t || norm(l).includes(t)).map(([id, l, ic]) => ({ ic, label: l, right: "Jump", run: () => go(id) }));
+    if (secs.length) groups.push(["Sections", secs]);
+    const acts = [{ ic: "sun", label: "Switch light / dark theme", right: "Action", run: () => { close(); document.getElementById("theme").click(); } }]
+      .filter(a => !t || norm(a.label).includes(t));
+    if (acts.length) groups.push(["Actions", acts]);
+    if (t.length >= 2) {
+      const cs = countries.filter(c => norm(c).includes(t)).slice(0, 6).map(c => ({ ic: "globe", label: c, right: "FATF status", run: () => lookupCountry(c) }));
+      if (!cs.length) cs.push({ ic: "globe", label: `Look up “${term.trim()}”`, right: "FATF status", run: () => lookupCountry(term.trim()) });
+      groups.push(["Countries", cs]);
+      const heads = DATA.sections.flatMap(s => s.feeds.flatMap(f => f.items)).filter(i => norm(i.title).includes(t)).slice(0, 5)
+        .map(i => ({ ic: "news", label: i.title, right: i.source || "", run: () => { close(); window.open(i.link, "_blank", "noopener"); } }));
+      heads.push({ ic: "search", label: `Filter news for “${term.trim()}”`, right: "News", run: () => { newsApi.search(term.trim()); go("news"); } });
+      groups.push(["Headlines", heads]);
+    }
+    items = groups.flatMap(g => g[1]); sel = 0;
+    let k = 0;
+    listEl.replaceChildren(...groups.flatMap(([g, its]) => [h("div", { class: "pal-grp" }, g),
+      ...its.map(it => { const idx = k++; return h("div", { class: "pal-it", role: "option", "data-i": idx,
+        onclick: () => it.run(), onmousemove: () => { if (sel !== idx) { sel = idx; mark(); } } },
+        h("span", { class: "g" }, svg(ICONS[it.ic], 14)), h("span", {}, it.label), h("span", { class: "r" }, it.right)); })]));
+    if (!items.length) listEl.append(h("div", { class: "empty", style: "padding:14px" }, "No matches."));
+    mark();
+  }
+  function mark() {
+    listEl.querySelectorAll(".pal-it").forEach(el => {
+      const on = +el.dataset.i === sel; el.classList.toggle("sel", on); el.setAttribute("aria-selected", on);
+      if (on) el.scrollIntoView({ block: "nearest" });
+    });
+  }
+  let lastFocus = null;
+  function open() { lastFocus = document.activeElement; pal.classList.add("open"); q.value = ""; build(""); q.focus(); }
+  function close() { pal.classList.remove("open"); if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
+  q.addEventListener("input", () => build(q.value));
+  q.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(items.length - 1, sel + 1); mark(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(0, sel - 1); mark(); }
+    else if (e.key === "Enter" && items[sel]) { e.preventDefault(); items[sel].run(); }
+  });
+  pal.addEventListener("click", e => { if (e.target === pal) close(); });
+  document.getElementById("open-pal").onclick = open;
+  document.addEventListener("keydown", e => {
+    if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) { e.preventDefault(); pal.classList.contains("open") ? close() : open(); }
+    else if (e.key === "Escape" && pal.classList.contains("open")) close();
+    else if (e.key === "/" && !pal.classList.contains("open") && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); open(); }
+  });
+})();
+</script>
+</body>
+</html>
